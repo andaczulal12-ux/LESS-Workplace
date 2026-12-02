@@ -1,26 +1,48 @@
 from contextlib import asynccontextmanager
 
 import jwt
-
 from fastapi import FastAPI, HTTPException, Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import (
+    HTTPBearer,
+    HTTPAuthorizationCredentials
+)
 from pydantic import BaseModel
 
 from backend.database import get_connection, init_database
+
 from backend.security import (
     verify_password,
     create_access_token,
     decode_access_token
 )
+
 from backend.permissions import (
     get_permissions,
     check_permission
+)
+
+from backend.employees import (
+    search_employees,
+    get_employee_profile
+)
+
+from backend.organization import (
+    init_organization,
+    get_organization_chart
+)
+
+from backend.presence import (
+    init_presence,
+    update_presence,
+    get_user_status
 )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_database()
+    init_organization()
+    init_presence()
     yield
 
 
@@ -38,7 +60,9 @@ class LoginRequest(BaseModel):
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)
+    credentials: HTTPAuthorizationCredentials = Depends(
+        bearer_scheme
+    )
 ):
     unauthorized = HTTPException(
         status_code=401,
@@ -50,10 +74,18 @@ def get_current_user(
         raise unauthorized
 
     try:
-        payload = decode_access_token(credentials.credentials)
+        payload = decode_access_token(
+            credentials.credentials
+        )
+
         user_id = int(payload["sub"])
 
-    except (jwt.InvalidTokenError, ValueError, KeyError, TypeError):
+    except (
+        jwt.InvalidTokenError,
+        ValueError,
+        KeyError,
+        TypeError
+    ):
         raise unauthorized
 
     connection = get_connection()
@@ -70,8 +102,10 @@ def get_current_user(
                 roles.name AS role,
                 departments.name AS department
             FROM users
-            JOIN roles ON users.role_id = roles.id
-            JOIN departments ON users.department_id = departments.id
+            JOIN roles
+                ON users.role_id = roles.id
+            JOIN departments
+                ON users.department_id = departments.id
             WHERE users.id = ?
             """,
             (user_id,)
@@ -95,33 +129,6 @@ def require_permission(permission: str):
         return current_user
 
     return permission_checker
-
-
-def fetch_employees():
-    connection = get_connection()
-
-    try:
-        employees = connection.execute(
-            """
-            SELECT
-                users.id,
-                users.full_name,
-                users.email,
-                users.position,
-                users.profile_image,
-                roles.name AS role,
-                departments.name AS department
-            FROM users
-            JOIN roles ON users.role_id = roles.id
-            JOIN departments ON users.department_id = departments.id
-            ORDER BY users.id
-            """
-        ).fetchall()
-
-        return [dict(employee) for employee in employees]
-
-    finally:
-        connection.close()
 
 
 @app.get("/")
@@ -156,13 +163,19 @@ def login(data: LoginRequest):
                 detail="Invalid email or password"
             )
 
-        return {
-            "access_token": create_access_token(user["id"]),
-            "token_type": "bearer"
-        }
+        user_id = user["id"]
 
     finally:
         connection.close()
+
+    token = create_access_token(user_id)
+
+    update_presence(user_id)
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
 
 
 @app.get("/auth/me")
@@ -186,11 +199,67 @@ def get_my_permissions(
 
 @app.get("/employees")
 def get_employees(
+    search: str = "",
+    department: str = "",
+    position: str = "",
     current_user: dict = Depends(
         require_permission("view_employee_directory")
     )
 ):
-    return fetch_employees()
+    employees = search_employees(
+        search=search,
+        department=department,
+        position=position
+    )
+
+    for employee in employees:
+        employee["status"] = get_user_status(
+            employee["id"]
+        )["status"]
+
+    return employees
+
+
+@app.get("/employees/{employee_id}")
+def employee_profile(
+    employee_id: int,
+    current_user: dict = Depends(
+        require_permission("view_employee_directory")
+    )
+):
+    employee = get_employee_profile(employee_id)
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    employee["status"] = get_user_status(
+        employee_id
+    )["status"]
+
+    return employee
+
+
+@app.get("/organization")
+def organization_chart(
+    current_user: dict = Depends(
+        require_permission("view_employee_directory")
+    )
+):
+    return get_organization_chart()
+
+
+@app.post("/presence/heartbeat")
+def heartbeat(
+    current_user: dict = Depends(get_current_user)
+):
+    update_presence(current_user["id"])
+
+    return {
+        "status": "online"
+    }
 
 
 @app.get("/admin/users")
@@ -199,7 +268,7 @@ def get_admin_users(
         require_permission("manage_users")
     )
 ):
-    return fetch_employees()
+    return search_employees()
 
 
 @app.get("/management/overview")

@@ -2,6 +2,7 @@ import os
 
 from backend.database import get_connection, init_database
 from backend.security import hash_password
+from backend.organization import seed_organization
 
 
 def seed_database():
@@ -11,6 +12,7 @@ def seed_database():
         raise ValueError("DEMO_USER_PASSWORD is not set.")
 
     init_database()
+
     connection = get_connection()
 
     roles = [
@@ -65,8 +67,14 @@ def seed_database():
             connection.execute(
                 """
                 INSERT OR IGNORE INTO users
-                (full_name, email, password_hash, position,
-                 role_id, department_id)
+                (
+                    full_name,
+                    email,
+                    password_hash,
+                    position,
+                    role_id,
+                    department_id
+                )
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (
@@ -81,16 +89,19 @@ def seed_database():
 
         connection.commit()
 
-        print("Roles created successfully!")
-        print("Departments created successfully!")
-        print("Employee accounts processed successfully!")
-
     except Exception:
         connection.rollback()
         raise
 
     finally:
         connection.close()
+
+    seed_organization()
+
+    print("Roles created successfully!")
+    print("Departments created successfully!")
+    print("Employee accounts processed successfully!")
+    print("Organization created successfully!")
 
 
 if __name__ == "__main__":
