@@ -38,6 +38,7 @@ from backend.presence import (
 )
 
 from backend.messages import init_messages
+from backend.attachments import init_attachments
 from backend.message_routes import create_message_router
 
 
@@ -47,6 +48,7 @@ async def lifespan(app: FastAPI):
     init_organization()
     init_presence()
     init_messages()
+    init_attachments()
     yield
 
 

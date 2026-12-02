@@ -2,6 +2,7 @@ from backend.database import get_connection
 
 
 def init_messages():
+
     connection = get_connection()
 
     try:
@@ -38,6 +39,13 @@ def init_messages():
                 created_at
             );
 
+            CREATE INDEX IF NOT EXISTS idx_messages_pagination
+            ON messages (
+                sender_id,
+                receiver_id,
+                id
+            );
+
             CREATE INDEX IF NOT EXISTS idx_messages_unread
             ON messages (
                 receiver_id,
@@ -51,11 +59,8 @@ def init_messages():
         connection.close()
 
 
-def send_message(
-    sender_id: int,
-    receiver_id: int,
-    content: str
-):
+def validate_message_content(content: str):
+
     content = content.strip()
 
     if not content:
@@ -63,6 +68,22 @@ def send_message(
 
     if len(content) > 5000:
         raise ValueError("Message is too long.")
+
+    if "\x00" in content:
+        raise ValueError(
+            "Message contains invalid characters."
+        )
+
+    return content
+
+
+def send_message(
+    sender_id: int,
+    receiver_id: int,
+    content: str
+):
+
+    content = validate_message_content(content)
 
     if sender_id == receiver_id:
         raise ValueError("You cannot message yourself.")
@@ -115,6 +136,7 @@ def get_conversation(
     limit: int = 50,
     before_id: int | None = None
 ):
+
     if user_id == other_user_id:
         raise ValueError("Invalid conversation.")
 
@@ -154,6 +176,7 @@ def get_conversation(
         ]
 
         if before_id is not None:
+
             query += " AND messages.id < ?"
             parameters.append(before_id)
 
@@ -176,6 +199,7 @@ def get_conversation(
 
 
 def get_conversations(user_id: int):
+
     connection = get_connection()
 
     try:
@@ -254,6 +278,7 @@ def mark_messages_as_read(
     other_user_id: int,
     up_to_id: int
 ):
+
     if user_id == other_user_id:
         raise ValueError("Invalid conversation.")
 
@@ -263,6 +288,14 @@ def mark_messages_as_read(
     connection = get_connection()
 
     try:
+        other_user = connection.execute(
+            "SELECT id FROM users WHERE id = ?",
+            (other_user_id,)
+        ).fetchone()
+
+        if other_user is None:
+            raise LookupError("Employee not found.")
+
         cursor = connection.execute(
             """
             UPDATE messages
@@ -292,6 +325,7 @@ def mark_messages_as_read(
 
 
 def get_unread_count(user_id: int):
+
     connection = get_connection()
 
     try:
