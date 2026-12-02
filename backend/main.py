@@ -37,12 +37,16 @@ from backend.presence import (
     get_user_status
 )
 
+from backend.messages import init_messages
+from backend.message_routes import create_message_router
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_database()
     init_organization()
     init_presence()
+    init_messages()
     yield
 
 
@@ -129,6 +133,11 @@ def require_permission(permission: str):
         return current_user
 
     return permission_checker
+
+
+app.include_router(
+    create_message_router(require_permission)
+)
 
 
 @app.get("/")
