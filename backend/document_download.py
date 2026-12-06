@@ -6,6 +6,65 @@ from backend.database import get_connection
 from backend import documents
 
 
+def resolve_document_path(stored_filename: str):
+
+    if not isinstance(stored_filename, str):
+
+        raise LookupError("Document not found.")
+
+    filename = Path(stored_filename)
+
+    if filename.name != stored_filename:
+
+        raise LookupError("Document not found.")
+
+    if filename.suffix != ".pdf":
+
+        raise LookupError("Document not found.")
+
+    try:
+
+        if UUID(filename.stem).hex != filename.stem:
+
+            raise LookupError("Document not found.")
+
+    except ValueError:
+
+        raise LookupError("Document not found.")
+
+    try:
+
+        storage_path = (
+            documents.DOCUMENT_STORAGE_PATH.resolve()
+        )
+
+        candidate = storage_path / stored_filename
+
+        if candidate.is_symlink():
+
+            raise LookupError("Document not found.")
+
+        file_path = candidate.resolve(strict=True)
+
+        if file_path.parent != storage_path:
+
+            raise LookupError("Document not found.")
+
+        if not file_path.is_file():
+
+            raise LookupError("Document not found.")
+
+        if file_path.stat().st_nlink > 1:
+
+            raise LookupError("Document not found.")
+
+        return file_path
+
+    except (OSError, RuntimeError):
+
+        raise LookupError("Document not found.")
+
+
 def get_document_for_download(
     user_id: int,
     document_id: int
@@ -35,11 +94,12 @@ def get_document_for_download(
 
                 scope = 'company'
 
-                OR
+                OR (
 
-                (
                     scope = 'personal'
+
                     AND owner_id = ?
+
                 )
 
             )
@@ -52,53 +112,33 @@ def get_document_for_download(
 
         if document is None:
 
-            raise LookupError(
-                "Document not found."
-            )
+            raise LookupError("Document not found.")
 
-        stored_filename = document["stored_filename"]
+        file_path = resolve_document_path(
+            document["stored_filename"]
+        )
 
         try:
 
-            filename = Path(stored_filename)
+            actual_size = file_path.stat().st_size
 
-            if filename.suffix != ".pdf":
+            if actual_size != document["file_size"]:
 
-                raise ValueError()
+                raise LookupError("Document not found.")
 
-            if UUID(filename.stem).hex != filename.stem:
+            if not 0 < actual_size <= documents.MAX_DOCUMENT_SIZE:
 
-                raise ValueError()
+                raise LookupError("Document not found.")
 
-            if filename.name != stored_filename:
+            with file_path.open("rb") as file:
 
-                raise ValueError()
+                if not file.read(5).startswith(b"%PDF-"):
 
-        except (ValueError, AttributeError):
+                    raise LookupError("Document not found.")
 
-            raise LookupError(
-                "Document file not found."
-            )
+        except OSError:
 
-        storage_path = (
-            documents.DOCUMENT_STORAGE_PATH.resolve()
-        )
-
-        file_path = (
-            storage_path / stored_filename
-        ).resolve()
-
-        if file_path.parent != storage_path:
-
-            raise LookupError(
-                "Document file not found."
-            )
-
-        if not file_path.is_file():
-
-            raise LookupError(
-                "Document file not found."
-            )
+            raise LookupError("Document not found.")
 
         return {
 
@@ -106,14 +146,11 @@ def get_document_for_download(
 
             "title": document["title"],
 
-            "original_filename":
-                document["original_filename"],
+            "original_filename": document["original_filename"],
 
-            "content_type":
-                document["content_type"],
+            "content_type": document["content_type"],
 
-            "file_size":
-                document["file_size"],
+            "file_size": document["file_size"],
 
             "file_path": file_path
         }

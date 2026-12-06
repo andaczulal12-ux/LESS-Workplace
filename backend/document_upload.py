@@ -1,16 +1,33 @@
+import unicodedata
+
 from pathlib import Path
 from uuid import uuid4
 
 from starlette.concurrency import run_in_threadpool
 
 from backend.database import get_connection
+from backend.permissions import get_permissions
 
 from backend import documents
 
 from backend.file_validation import validate_file_content
+from backend.pdf_security import validate_pdf_structure
 
 
 CHUNK_SIZE = 64 * 1024
+
+MAX_FILENAME_LENGTH = 180
+
+FORBIDDEN_FILENAME_CHARACTERS = set('<>:"/\\|?*')
+
+RESERVED_WINDOWS_NAMES = {
+    "CON",
+    "PRN",
+    "AUX",
+    "NUL",
+    *{f"COM{i}" for i in range(1, 10)},
+    *{f"LPT{i}" for i in range(1, 10)}
+}
 
 
 def validate_document_filename(filename: str):
@@ -21,28 +38,59 @@ def validate_document_filename(filename: str):
             "Filename is required."
         )
 
-    filename = filename.replace("\\", "/")
+    filename = unicodedata.normalize(
+        "NFC",
+        filename
+    )
 
-    filename = filename.split("/")[-1].strip()
-
-    if not filename or len(filename) > 255:
-
-        raise ValueError(
-            "Invalid filename."
-        )
-
-    if any(ord(character) < 32 for character in filename):
+    if not 1 <= len(filename) <= MAX_FILENAME_LENGTH:
 
         raise ValueError(
-            "Invalid filename."
+            "Invalid filename length."
         )
 
-    extension = Path(filename).suffix.lower()
+    if filename != filename.strip():
 
-    if extension != ".pdf":
+        raise ValueError(
+            "Invalid filename whitespace."
+        )
+
+    if any(
+        character in FORBIDDEN_FILENAME_CHARACTERS
+        for character in filename
+    ):
+
+        raise ValueError(
+            "Filename contains prohibited characters."
+        )
+
+    if any(
+        unicodedata.category(character).startswith("C")
+        for character in filename
+    ):
+
+        raise ValueError(
+            "Filename contains invalid control characters."
+        )
+
+    if filename.startswith("."):
+
+        raise ValueError(
+            "Hidden filenames are not allowed."
+        )
+
+    if Path(filename).suffix.lower() != ".pdf":
 
         raise ValueError(
             "Only PDF documents are allowed."
+        )
+
+    base_name = filename.split(".")[0].strip().upper()
+
+    if base_name in RESERVED_WINDOWS_NAMES:
+
+        raise ValueError(
+            "Reserved filename is not allowed."
         )
 
     return filename
@@ -92,7 +140,7 @@ def save_document_file(file):
                 if file_size > documents.MAX_DOCUMENT_SIZE:
 
                     raise ValueError(
-                        "Document exceeds the 10 MB limit."
+                        "Document exceeds the 10 MiB limit."
                     )
 
                 destination.write(chunk)
@@ -106,6 +154,10 @@ def save_document_file(file):
         validate_file_content(
             file_path,
             ".pdf"
+        )
+
+        validate_pdf_structure(
+            file_path
         )
 
         return {
@@ -130,6 +182,89 @@ def save_document_file(file):
             )
 
         raise
+
+
+def validate_uploader(connection, uploaded_by):
+
+    uploader = connection.execute(
+        """
+        SELECT users.id, roles.name AS role
+
+        FROM users
+
+        JOIN roles
+            ON users.role_id = roles.id
+
+        WHERE users.id = ?
+        """,
+        (uploaded_by,)
+    ).fetchone()
+
+    if uploader is None:
+
+        raise LookupError(
+            "Uploader not found."
+        )
+
+    permissions = get_permissions(
+        uploader["role"]
+    )
+
+    if "manage_employee_documents" not in permissions:
+
+        raise PermissionError(
+            "Document upload is not permitted."
+        )
+
+
+def validate_document_metadata(
+    connection,
+    category_id,
+    scope,
+    owner_id
+):
+
+    category = connection.execute(
+        """
+        SELECT id, scope
+
+        FROM document_categories
+
+        WHERE id = ?
+        """,
+        (category_id,)
+    ).fetchone()
+
+    if category is None:
+
+        raise LookupError(
+            "Document category not found."
+        )
+
+    if category["scope"] != scope:
+
+        raise ValueError(
+            "Category does not match document scope."
+        )
+
+    if owner_id is not None:
+
+        owner = connection.execute(
+            """
+            SELECT id
+
+            FROM users
+
+            WHERE id = ?
+            """,
+            (owner_id,)
+        ).fetchone()
+
+        if owner is None:
+
+            raise LookupError(
+                "Document owner not found."
+            )
 
 
 def create_document(
@@ -188,72 +323,33 @@ def create_document(
 
     try:
 
-        uploader = connection.execute(
-            """
-            SELECT users.id, roles.name AS role
-            FROM users
+        validate_uploader(
+            connection,
+            uploaded_by
+        )
 
-            JOIN roles
-                ON users.role_id = roles.id
-
-            WHERE users.id = ?
-            """,
-            (uploaded_by,)
-        ).fetchone()
-
-        if uploader is None:
-
-            raise LookupError(
-                "Uploader not found."
-            )
-
-        if uploader["role"] != "HR Manager":
-
-            raise PermissionError(
-                "Only HR Managers can upload documents."
-            )
-
-        category = connection.execute(
-            """
-            SELECT id, scope
-            FROM document_categories
-            WHERE id = ?
-            """,
-            (category_id,)
-        ).fetchone()
-
-        if category is None:
-
-            raise LookupError(
-                "Document category not found."
-            )
-
-        if category["scope"] != scope:
-
-            raise ValueError(
-                "Category does not match document scope."
-            )
-
-        if owner_id is not None:
-
-            owner = connection.execute(
-                """
-                SELECT id
-                FROM users
-                WHERE id = ?
-                """,
-                (owner_id,)
-            ).fetchone()
-
-            if owner is None:
-
-                raise LookupError(
-                    "Document owner not found."
-                )
+        validate_document_metadata(
+            connection,
+            category_id,
+            scope,
+            owner_id
+        )
 
         saved_file = save_document_file(file)
 
         connection.execute("BEGIN IMMEDIATE")
+
+        validate_uploader(
+            connection,
+            uploaded_by
+        )
+
+        validate_document_metadata(
+            connection,
+            category_id,
+            scope,
+            owner_id
+        )
 
         cursor = connection.execute(
             """

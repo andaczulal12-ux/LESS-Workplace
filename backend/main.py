@@ -63,6 +63,10 @@ from backend.document_categories import (
 
 from backend.document_routes import create_document_router
 
+from backend.request_limits import (
+    RequestSizeLimitMiddleware
+)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -89,6 +93,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="LESS Workplace",
     lifespan=lifespan
+)
+
+
+app.add_middleware(
+    RequestSizeLimitMiddleware
 )
 
 

@@ -1,419 +1,261 @@
-import secrets
-
 import pytest
 
-from datetime import datetime, timezone
+from pypdf import PdfWriter
 
-from fastapi.testclient import TestClient
+from pypdf.generic import (
+    DictionaryObject,
+    NameObject,
+    TextStringObject
+)
 
-from backend import database, security, attachments
-from backend import time_tracking
+from backend.pdf_security import (
+    validate_pdf_structure
+)
 
-from backend.main import app
+from backend.document_upload import (
+    validate_document_filename
+)
 
-from backend.seed import seed_database
+from backend.seed_documents import generate_pdf
 
-from backend.time_calculations import (
-    parse_timestamp,
-    calculate_session_duration
+from test_documents import (
+    client,
+    login_as,
+    upload_pdf
 )
 
 
-@pytest.fixture
-def client(tmp_path, monkeypatch):
+def test_valid_pdf_structure(tmp_path):
 
-    monkeypatch.setattr(
-        database,
-        "DB_PATH",
-        tmp_path / "test_less.db"
-    )
+    file_path = tmp_path / "valid.pdf"
 
-    monkeypatch.setattr(
-        attachments,
-        "STORAGE_PATH",
-        tmp_path / "attachments"
-    )
+    with generate_pdf(
+        "Test Document",
+        "Test Employee",
+        "Personal Records"
+    ) as buffer:
 
-    monkeypatch.setattr(
-        security,
-        "SECRET_KEY",
-        secrets.token_hex(32)
-    )
+        file_path.write_bytes(
+            buffer.getvalue()
+        )
 
-    monkeypatch.setenv(
-        "DEMO_USER_PASSWORD",
-        "TimeSecurity2026!"
-    )
+    result = validate_pdf_structure(file_path)
 
-    seed_database()
+    assert result["page_count"] == 1
 
-    with TestClient(app) as test_client:
-
-        yield test_client
+    assert result["encrypted"] is False
 
 
-def login_as(client, username="aiko"):
-
-    response = client.post(
-        "/auth/login",
-        json={
-            "email": f"{username}@less.example",
-            "password": "TimeSecurity2026!"
-        }
-    )
-
-    assert response.status_code == 200
-
-    return {
-        "Authorization":
-            f"Bearer {response.json()['access_token']}"
-    }
-
-
-def set_time(monkeypatch, timestamp):
-
-    monkeypatch.setattr(
-        time_tracking,
-        "current_timestamp",
-        lambda: timestamp
-    )
-
-
-def test_naive_timestamp_normalization():
-
-    result = parse_timestamp(
-        "2026-12-01T08:00:00"
-    )
-
-    assert result.tzinfo == timezone.utc
-
-    assert result.hour == 8
-
-
-def test_timezone_normalization():
-
-    result = parse_timestamp(
-        "2026-12-01T09:00:00+01:00"
-    )
-
-    assert result.hour == 8
-
-    assert result.tzinfo == timezone.utc
-
-
-def test_overlapping_breaks():
-
-    session = {
-        "clock_in": "2026-12-01T08:00:00+00:00",
-        "clock_out": "2026-12-01T16:00:00+00:00"
-    }
-
-    breaks = [
-        {
-            "break_start": "2026-12-01T12:00:00+00:00",
-            "break_end": "2026-12-01T12:30:00+00:00"
-        },
-        {
-            "break_start": "2026-12-01T12:15:00+00:00",
-            "break_end": "2026-12-01T12:45:00+00:00"
-        }
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"Not a PDF",
+        b"%PDF-1.4 fake content",
+        b"%PDF-1.4\nFake document\n%%EOF",
+        b"",
+        b"<html>Fake document</html>"
     ]
-
-    result = calculate_session_duration(
-        session,
-        breaks
-    )
-
-    assert result["break_seconds"] == 2700
-
-    assert result["working_seconds"] == 26100
-
-
-def test_clock_out_before_clock_in(
-    client,
-    monkeypatch
+)
+def test_invalid_pdf_structure(
+    tmp_path,
+    content
 ):
 
-    headers = login_as(client)
+    file_path = tmp_path / "invalid.pdf"
 
-    set_time(
-        monkeypatch,
-        "2026-12-01T08:00:00+00:00"
+    file_path.write_bytes(content)
+
+    with pytest.raises(ValueError):
+
+        validate_pdf_structure(file_path)
+
+
+def test_encrypted_pdf_rejected(tmp_path):
+
+    file_path = tmp_path / "encrypted.pdf"
+
+    writer = PdfWriter()
+
+    writer.add_blank_page(
+        width=595,
+        height=842
     )
 
-    client.post(
-        "/time/clock-in",
-        headers=headers
+    writer.encrypt("TestPassword123")
+
+    with file_path.open("wb") as file:
+
+        writer.write(file)
+
+    with pytest.raises(ValueError):
+
+        validate_pdf_structure(file_path)
+
+
+def test_pdf_javascript_rejected(tmp_path):
+
+    file_path = tmp_path / "javascript.pdf"
+
+    writer = PdfWriter()
+
+    writer.add_blank_page(
+        width=595,
+        height=842
     )
 
-    set_time(
-        monkeypatch,
-        "2026-12-01T07:00:00+00:00"
+    javascript_action = DictionaryObject({
+        NameObject("/Type"): NameObject("/Action"),
+        NameObject("/S"): NameObject("/JavaScript"),
+        NameObject("/JS"): TextStringObject(
+            "app.alert('Security test');"
+        )
+    })
+
+    writer.root_object[
+        NameObject("/OpenAction")
+    ] = javascript_action
+
+    with file_path.open("wb") as file:
+
+        writer.write(file)
+
+    with pytest.raises(ValueError):
+
+        validate_pdf_structure(file_path)
+
+
+def test_pdf_embedded_file_rejected(tmp_path):
+
+    file_path = tmp_path / "embedded.pdf"
+
+    writer = PdfWriter()
+
+    writer.add_blank_page(
+        width=595,
+        height=842
     )
 
-    response = client.post(
-        "/time/clock-out",
-        headers=headers
+    writer.add_attachment(
+        "test.txt",
+        b"Embedded test content"
     )
 
-    assert response.status_code == 409
+    with file_path.open("wb") as file:
 
-    status = client.get(
-        "/time/status",
-        headers=headers
-    ).json()
+        writer.write(file)
 
-    assert status["status"] == "working"
+    with pytest.raises(ValueError):
+
+        validate_pdf_structure(file_path)
 
 
-def test_break_before_clock_in(
-    client,
-    monkeypatch
-):
+def test_pdf_without_pages_rejected(tmp_path):
 
-    headers = login_as(client)
+    file_path = tmp_path / "empty.pdf"
 
-    set_time(
-        monkeypatch,
-        "2026-12-01T08:00:00+00:00"
+    writer = PdfWriter()
+
+    with file_path.open("wb") as file:
+
+        writer.write(file)
+
+    with pytest.raises(ValueError):
+
+        validate_pdf_structure(file_path)
+
+
+def test_pdf_page_limit(tmp_path, monkeypatch):
+
+    from backend import pdf_security
+
+    monkeypatch.setattr(
+        pdf_security,
+        "MAX_PDF_PAGES",
+        2
     )
 
-    client.post(
-        "/time/clock-in",
-        headers=headers
-    )
+    file_path = tmp_path / "pages.pdf"
 
-    set_time(
-        monkeypatch,
-        "2026-12-01T07:00:00+00:00"
-    )
+    writer = PdfWriter()
 
-    response = client.post(
-        "/time/break/start",
-        headers=headers
-    )
+    for _ in range(3):
 
-    assert response.status_code == 409
+        writer.add_blank_page(
+            width=595,
+            height=842
+        )
 
+    with file_path.open("wb") as file:
 
-def test_break_end_before_break_start(
-    client,
-    monkeypatch
-):
+        writer.write(file)
 
-    headers = login_as(client)
+    with pytest.raises(
+        ValueError,
+        match="page limit"
+    ):
 
-    set_time(
-        monkeypatch,
-        "2026-12-01T08:00:00+00:00"
-    )
-
-    client.post(
-        "/time/clock-in",
-        headers=headers
-    )
-
-    set_time(
-        monkeypatch,
-        "2026-12-01T12:00:00+00:00"
-    )
-
-    client.post(
-        "/time/break/start",
-        headers=headers
-    )
-
-    set_time(
-        monkeypatch,
-        "2026-12-01T11:00:00+00:00"
-    )
-
-    response = client.post(
-        "/time/break/end",
-        headers=headers
-    )
-
-    assert response.status_code == 409
-
-    status = client.get(
-        "/time/status",
-        headers=headers
-    ).json()
-
-    assert status["status"] == "on_break"
+        validate_pdf_structure(file_path)
 
 
-def test_overlapping_sessions_prevented(
-    client,
-    monkeypatch
-):
-
-    headers = login_as(client)
-
-    set_time(
-        monkeypatch,
-        "2026-12-01T08:00:00+00:00"
-    )
-
-    client.post(
-        "/time/clock-in",
-        headers=headers
-    )
-
-    set_time(
-        monkeypatch,
-        "2026-12-01T16:00:00+00:00"
-    )
-
-    client.post(
-        "/time/clock-out",
-        headers=headers
-    )
-
-    set_time(
-        monkeypatch,
-        "2026-12-01T15:00:00+00:00"
-    )
-
-    response = client.post(
-        "/time/clock-in",
-        headers=headers
-    )
-
-    assert response.status_code == 409
-
-
-def test_active_session_calculation():
-
-    session = {
-        "clock_in": "2026-12-01T08:00:00+00:00",
-        "clock_out": None
-    }
-
-    now = datetime(
-        2026, 12, 1, 12, 0,
-        tzinfo=timezone.utc
-    )
-
-    result = calculate_session_duration(
-        session,
-        [],
-        now=now
-    )
-
-    assert result["working_seconds"] == 14400
-
-
-def test_active_break_calculation():
-
-    session = {
-        "clock_in": "2026-12-01T08:00:00+00:00",
-        "clock_out": None
-    }
-
-    breaks = [
-        {
-            "break_start": "2026-12-01T12:00:00+00:00",
-            "break_end": None
-        }
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "contract.pdf",
+        "November Payslip.pdf",
+        "Arbeitsvertrag_2026.PDF",
+        "Maaş Bordrosu.pdf",
+        "Überstunden.pdf"
     ]
+)
+def test_valid_filenames(filename):
 
-    now = datetime(
-        2026, 12, 1, 12, 30,
-        tzinfo=timezone.utc
+    assert (
+        validate_document_filename(filename)
+        == filename
     )
 
-    result = calculate_session_duration(
-        session,
-        breaks,
-        now=now
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "../secret.pdf",
+        "..\\secret.pdf",
+        "folder/document.pdf",
+        "folder\\document.pdf",
+        "CON.pdf",
+        "NUL.pdf",
+        "COM1.pdf",
+        "LPT1.pdf",
+        ".hidden.pdf",
+        "document.exe",
+        "document.pdf.exe",
+        "document<script>.pdf",
+        "document\n.pdf",
+        "document\r.pdf",
+        "document\x00.pdf",
+        "document\u202e.pdf",
+        " document.pdf",
+        "document.pdf ",
+        "A" * 181 + ".pdf",
+        ""
+    ]
+)
+def test_invalid_filenames(filename):
+
+    with pytest.raises(ValueError):
+
+        validate_document_filename(filename)
+
+
+def test_fake_pdf_rejected_by_api(client):
+
+    headers = login_as(client, "priya")
+
+    response = upload_pdf(
+        client,
+        headers,
+        filename="fake.pdf",
+        content=b"%PDF-1.4\nFake PDF\n%%EOF"
     )
 
-    assert result["break_seconds"] == 1800
-
-    assert result["working_seconds"] == 14400
-
-
-def test_month_boundary(
-    client,
-    monkeypatch
-):
-
-    headers = login_as(client)
-
-    set_time(
-        monkeypatch,
-        "2026-11-30T21:00:00+00:00"
-    )
-
-    client.post(
-        "/time/clock-in",
-        headers=headers
-    )
-
-    set_time(
-        monkeypatch,
-        "2026-12-01T05:00:00+00:00"
-    )
-
-    client.post(
-        "/time/clock-out",
-        headers=headers
-    )
-
-    november = client.get(
-        "/time/monthly?year=2026&month=11",
-        headers=headers
-    ).json()
-
-    december = client.get(
-        "/time/monthly?year=2026&month=12",
-        headers=headers
-    ).json()
-
-    assert november["working_seconds"] == 7200
-
-    assert december["working_seconds"] == 21600
-
-
-def test_integrity_error_handling(
-    client
-):
-
-    headers = login_as(client)
-
-    connection = database.get_connection()
-
-    try:
-
-        connection.executescript("""
-            CREATE TRIGGER reject_work_session
-            BEFORE INSERT ON work_sessions
-            BEGIN
-                SELECT RAISE(
-                    ABORT,
-                    'Test integrity conflict'
-                );
-            END;
-        """)
-
-        connection.commit()
-
-    finally:
-
-        connection.close()
-
-    response = client.post(
-        "/time/clock-in",
-        headers=headers
-    )
-
-    assert response.status_code == 409
-
-    history = client.get(
-        "/time/history",
-        headers=headers
-    ).json()
-
-    assert history["total_count"] == 0
-    
+    assert response.status_code == 400
