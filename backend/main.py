@@ -1,14 +1,20 @@
 from contextlib import asynccontextmanager
 
 import jwt
+
 from fastapi import FastAPI, HTTPException, Depends
+
 from fastapi.security import (
     HTTPBearer,
     HTTPAuthorizationCredentials
 )
+
 from pydantic import BaseModel
 
-from backend.database import get_connection, init_database
+from backend.database import (
+    get_connection,
+    init_database
+)
 
 from backend.security import (
     verify_password,
@@ -38,17 +44,31 @@ from backend.presence import (
 )
 
 from backend.messages import init_messages
+
 from backend.attachments import init_attachments
+
 from backend.message_routes import create_message_router
+
+from backend.time_tracking import init_time_tracking
+
+from backend.time_routes import create_time_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+
     init_database()
+
     init_organization()
+
     init_presence()
+
     init_messages()
+
     init_attachments()
+
+    init_time_tracking()
+
     yield
 
 
@@ -57,11 +77,16 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-bearer_scheme = HTTPBearer(auto_error=False)
+
+bearer_scheme = HTTPBearer(
+    auto_error=False
+)
 
 
 class LoginRequest(BaseModel):
+
     email: str
+
     password: str
 
 
@@ -70,6 +95,7 @@ def get_current_user(
         bearer_scheme
     )
 ):
+
     unauthorized = HTTPException(
         status_code=401,
         detail="Invalid or missing access token",
@@ -77,6 +103,7 @@ def get_current_user(
     )
 
     if credentials is None:
+
         raise unauthorized
 
     try:
@@ -92,6 +119,7 @@ def get_current_user(
         KeyError,
         TypeError
     ):
+
         raise unauthorized
 
     connection = get_connection()
@@ -107,17 +135,22 @@ def get_current_user(
                 users.profile_image,
                 roles.name AS role,
                 departments.name AS department
+
             FROM users
+
             JOIN roles
                 ON users.role_id = roles.id
+
             JOIN departments
                 ON users.department_id = departments.id
+
             WHERE users.id = ?
             """,
             (user_id,)
         ).fetchone()
 
         if user is None:
+
             raise unauthorized
 
         return dict(user)
@@ -131,7 +164,12 @@ def require_permission(permission: str):
     def permission_checker(
         current_user: dict = Depends(get_current_user)
     ):
-        check_permission(current_user, permission)
+
+        check_permission(
+            current_user,
+            permission
+        )
+
         return current_user
 
     return permission_checker
@@ -141,9 +179,14 @@ app.include_router(
     create_message_router(require_permission)
 )
 
+app.include_router(
+    create_time_router(require_permission)
+)
+
 
 @app.get("/")
 def home():
+
     return {
         "name": "LESS",
         "slogan": "Less work. More impact.",
@@ -153,6 +196,7 @@ def home():
 
 @app.post("/auth/login")
 def login(data: LoginRequest):
+
     connection = get_connection()
 
     try:
@@ -169,6 +213,7 @@ def login(data: LoginRequest):
             data.password,
             user["password_hash"]
         ):
+
             raise HTTPException(
                 status_code=401,
                 detail="Invalid email or password"
@@ -193,6 +238,7 @@ def login(data: LoginRequest):
 def get_my_profile(
     current_user: dict = Depends(get_current_user)
 ):
+
     return current_user
 
 
@@ -200,6 +246,7 @@ def get_my_profile(
 def get_my_permissions(
     current_user: dict = Depends(get_current_user)
 ):
+
     return {
         "role": current_user["role"],
         "permissions": sorted(
@@ -217,6 +264,7 @@ def get_employees(
         require_permission("view_employee_directory")
     )
 ):
+
     employees = search_employees(
         search=search,
         department=department,
@@ -224,6 +272,7 @@ def get_employees(
     )
 
     for employee in employees:
+
         employee["status"] = get_user_status(
             employee["id"]
         )["status"]
@@ -238,9 +287,11 @@ def employee_profile(
         require_permission("view_employee_directory")
     )
 ):
+
     employee = get_employee_profile(employee_id)
 
     if employee is None:
+
         raise HTTPException(
             status_code=404,
             detail="Employee not found"
@@ -259,6 +310,7 @@ def organization_chart(
         require_permission("view_employee_directory")
     )
 ):
+
     return get_organization_chart()
 
 
@@ -266,11 +318,10 @@ def organization_chart(
 def heartbeat(
     current_user: dict = Depends(get_current_user)
 ):
+
     update_presence(current_user["id"])
 
-    return {
-        "status": "online"
-    }
+    return {"status": "online"}
 
 
 @app.get("/admin/users")
@@ -279,6 +330,7 @@ def get_admin_users(
         require_permission("manage_users")
     )
 ):
+
     return search_employees()
 
 
@@ -288,6 +340,7 @@ def get_company_overview(
         require_permission("view_company_overview")
     )
 ):
+
     connection = get_connection()
 
     try:
