@@ -55,6 +55,14 @@ from backend.time_routes import create_time_router
 
 from backend.earnings_routes import create_earnings_router
 
+from backend.documents import init_documents
+
+from backend.document_categories import (
+    seed_document_categories
+)
+
+from backend.document_routes import create_document_router
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -70,6 +78,10 @@ async def lifespan(app: FastAPI):
     init_attachments()
 
     init_time_tracking()
+
+    init_documents()
+
+    seed_document_categories()
 
     yield
 
@@ -190,6 +202,10 @@ app.include_router(
 
 app.include_router(
     create_earnings_router(require_permission)
+)
+
+app.include_router(
+    create_document_router(require_permission)
 )
 
 
