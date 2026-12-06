@@ -53,6 +53,8 @@ from backend.time_tracking import init_time_tracking
 
 from backend.time_routes import create_time_router
 
+from backend.earnings_routes import create_earnings_router
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -107,6 +109,7 @@ def get_current_user(
         raise unauthorized
 
     try:
+
         payload = decode_access_token(
             credentials.credentials
         )
@@ -125,6 +128,7 @@ def get_current_user(
     connection = get_connection()
 
     try:
+
         user = connection.execute(
             """
             SELECT
@@ -156,6 +160,7 @@ def get_current_user(
         return dict(user)
 
     finally:
+
         connection.close()
 
 
@@ -183,6 +188,10 @@ app.include_router(
     create_time_router(require_permission)
 )
 
+app.include_router(
+    create_earnings_router(require_permission)
+)
+
 
 @app.get("/")
 def home():
@@ -200,6 +209,7 @@ def login(data: LoginRequest):
     connection = get_connection()
 
     try:
+
         user = connection.execute(
             """
             SELECT id, password_hash
@@ -222,6 +232,7 @@ def login(data: LoginRequest):
         user_id = user["id"]
 
     finally:
+
         connection.close()
 
     token = create_access_token(user_id)
@@ -344,6 +355,7 @@ def get_company_overview(
     connection = get_connection()
 
     try:
+
         employee_count = connection.execute(
             "SELECT COUNT(*) FROM users"
         ).fetchone()[0]
@@ -358,4 +370,5 @@ def get_company_overview(
         }
 
     finally:
+
         connection.close()

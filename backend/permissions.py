@@ -33,17 +33,12 @@ ROLE_PERMISSIONS = {
 COMMON_PERMISSIONS = {
 
     "view_own_profile",
-
     "view_employee_directory",
-
     "send_messages",
-
     "view_own_documents",
-
     "view_own_work_hours",
-
     "manage_own_work_hours",
-
+    "view_own_earnings",
     "use_ai_assistant"
 }
 
@@ -59,7 +54,9 @@ def get_permissions(role: str) -> set:
 
 def check_permission(user: dict, permission: str):
 
-    permissions = get_permissions(user["role"])
+    permissions = get_permissions(
+        user["role"]
+    )
 
     if permission not in permissions:
 
