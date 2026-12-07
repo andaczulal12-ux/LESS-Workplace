@@ -63,9 +63,17 @@ from backend.document_categories import (
 
 from backend.document_routes import create_document_router
 
-from backend.request_limits import (
-    RequestSizeLimitMiddleware
-)
+from backend.request_limits import RequestSizeLimitMiddleware
+
+from backend.inbox import init_inbox
+
+from backend.inbox_routes import create_inbox_router
+
+from backend.ai_overrides import init_ai_overrides
+
+from backend.ai_routes import create_ai_router
+
+from backend.assistant_routes import create_assistant_router
 
 
 @asynccontextmanager
@@ -86,6 +94,10 @@ async def lifespan(app: FastAPI):
     init_documents()
 
     seed_document_categories()
+
+    init_inbox()
+
+    init_ai_overrides()
 
     yield
 
@@ -122,7 +134,9 @@ def get_current_user(
     unauthorized = HTTPException(
         status_code=401,
         detail="Invalid or missing access token",
-        headers={"WWW-Authenticate": "Bearer"}
+        headers={
+            "WWW-Authenticate": "Bearer"
+        }
     )
 
     if credentials is None:
@@ -135,7 +149,9 @@ def get_current_user(
             credentials.credentials
         )
 
-        user_id = int(payload["sub"])
+        user_id = int(
+            payload["sub"]
+        )
 
     except (
         jwt.InvalidTokenError,
@@ -188,7 +204,9 @@ def get_current_user(
 def require_permission(permission: str):
 
     def permission_checker(
-        current_user: dict = Depends(get_current_user)
+        current_user: dict = Depends(
+            get_current_user
+        )
     ):
 
         check_permission(
@@ -217,6 +235,18 @@ app.include_router(
     create_document_router(require_permission)
 )
 
+app.include_router(
+    create_inbox_router(require_permission)
+)
+
+app.include_router(
+    create_ai_router(require_permission)
+)
+
+app.include_router(
+    create_assistant_router(require_permission)
+)
+
 
 @app.get("/")
 def home():
@@ -237,8 +267,12 @@ def login(data: LoginRequest):
 
         user = connection.execute(
             """
-            SELECT id, password_hash
+            SELECT
+                id,
+                password_hash
+
             FROM users
+
             WHERE email = ?
             """,
             (data.email.strip().lower(),)
@@ -260,9 +294,13 @@ def login(data: LoginRequest):
 
         connection.close()
 
-    token = create_access_token(user_id)
+    token = create_access_token(
+        user_id
+    )
 
-    update_presence(user_id)
+    update_presence(
+        user_id
+    )
 
     return {
         "access_token": token,
@@ -324,7 +362,9 @@ def employee_profile(
     )
 ):
 
-    employee = get_employee_profile(employee_id)
+    employee = get_employee_profile(
+        employee_id
+    )
 
     if employee is None:
 
@@ -355,9 +395,13 @@ def heartbeat(
     current_user: dict = Depends(get_current_user)
 ):
 
-    update_presence(current_user["id"])
+    update_presence(
+        current_user["id"]
+    )
 
-    return {"status": "online"}
+    return {
+        "status": "online"
+    }
 
 
 @app.get("/admin/users")
