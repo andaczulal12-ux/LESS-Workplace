@@ -1,0 +1,163 @@
+
+/* LESS - Responsive Design */
+
+/* Large desktop */
+
+@media (min-width: 1600px) {
+    .workspace-layout {
+        gap: 32px;
+        padding: 28px;
+    }
+}
+
+/* Laptop */
+
+@media (max-width: 1200px) {
+    :root {
+        --sidebar-width: 240px;
+        --layout-gap: 20px;
+        --page-padding: 24px;
+    }
+
+    .workspace-layout {
+        padding: 18px;
+    }
+
+    .sidebar {
+        top: 18px;
+        height: calc(100dvh - 36px);
+        padding: 22px 14px 14px;
+    }
+
+    .sidebar-brand h1 {
+        font-size: 40px;
+    }
+
+    .nav-item {
+        gap: 10px;
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+    :root {
+        --sidebar-width: 84px;
+        --layout-gap: 16px;
+    }
+
+    .workspace-layout {
+        padding: 14px;
+    }
+
+    .sidebar {
+        top: 14px;
+        height: calc(100dvh - 28px);
+        padding: 18px 10px;
+        border-radius: 24px;
+    }
+
+    .sidebar-brand {
+        padding: 4px 0 24px;
+        text-align: center;
+    }
+
+    .sidebar-brand h1 {
+        font-size: 21px;
+        letter-spacing: 0;
+    }
+
+    .sidebar-brand p,
+    .nav-label {
+        display: none;
+    }
+
+    .nav-item {
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .nav-item .icon {
+        width: 23px;
+        height: 23px;
+    }
+
+    .nav-badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        min-width: 17px;
+        height: 17px;
+        font-size: 10px;
+        padding: 0 3px;
+    }
+
+    .workspace-main {
+        gap: 20px;
+    }
+
+    .lessie-launcher {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    :root {
+        --sidebar-width: 60px;
+        --layout-gap: 10px;
+        --page-padding: 14px;
+    }
+
+    .workspace-layout {
+        padding: 8px;
+    }
+
+    .sidebar {
+        top: 8px;
+        height: calc(100dvh - 16px);
+        padding: 14px 5px;
+        border-radius: 20px;
+    }
+
+    .sidebar-brand h1 {
+        font-size: 17px;
+    }
+
+    .nav-item {
+        min-height: 42px;
+        padding: 9px;
+        border-radius: 12px;
+    }
+
+    .nav-item .icon {
+        width: 21px;
+        height: 21px;
+    }
+
+    .workspace-main {
+        gap: 16px;
+    }
+
+    .page-placeholder,
+    .settings-panel {
+        padding: 16px;
+    }
+
+    .page-placeholder h1 {
+        font-size: 26px;
+    }
+
+    .header-search {
+        height: 44px;
+        padding: 0 12px;
+    }
+
+    .header-search input {
+        font-size: 13px;
+    }
+}

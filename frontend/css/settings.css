@@ -1,0 +1,123 @@
+
+/* LESS - Appearance Settings */
+
+.settings-panel {
+    padding: 32px;
+}
+
+.appearance-section {
+    margin-top: 32px;
+}
+
+.appearance-section h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.appearance-section p {
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.theme-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 650px;
+}
+
+.theme-option {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border: 2px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--glass-background);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 200ms ease,
+                background 200ms ease;
+}
+
+.theme-option:hover {
+    background: var(--glass-background-hover);
+}
+
+.theme-option.selected {
+    border-color: var(--brand-primary);
+}
+
+.theme-option:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 4px;
+}
+
+.theme-preview {
+    display: flex;
+    gap: 12px;
+    height: 140px;
+    padding: 12px;
+    border-radius: 16px;
+}
+
+.light-preview {
+    background: #DCE7F5;
+}
+
+.dark-preview {
+    background: #151D2C;
+}
+
+.preview-sidebar {
+    width: 25%;
+    border-radius: 10px;
+}
+
+.preview-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.preview-content div {
+    flex: 1;
+    border-radius: 10px;
+}
+
+.light-preview .preview-sidebar,
+.light-preview .preview-content div {
+    background: #F4F7FC;
+}
+
+.dark-preview .preview-sidebar,
+.dark-preview .preview-content div {
+    background: #344B67;
+}
+
+.theme-option span {
+    font-weight: 600;
+}
+
+[data-theme="dark"] body.workspace-page {
+    background-color: #151D2C;
+    background-image:
+        linear-gradient(
+            rgba(15, 23, 42, .78),
+            rgba(15, 23, 42, .86)
+        ),
+        url("../assets/images/background.webp");
+}
+
+@media (max-width: 600px) {
+    .theme-options {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-panel {
+        padding: 20px;
+    }
+}

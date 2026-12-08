@@ -1,0 +1,112 @@
+
+:root {
+    /* Brand colors */
+    --brand-primary: #800D36;
+    --brand-secondary: #B94D76;
+    --brand-light: #F3C9DB;
+
+    /* Ice blue palette */
+    --blue-primary: #85B9DC;
+    --blue-light: #C5D9F0;
+    --blue-soft: #E5ECF8;
+
+    /* Background */
+    --background: #DCE7F5;
+
+    /* Liquid Glass */
+    --glass-background: rgba(255, 255, 255, 0.48);
+    --glass-background-hover: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.78);
+    --glass-blur: 24px;
+
+    /* Text */
+    --text-primary: #101522;
+    --text-secondary: #45516A;
+    --text-muted: #727E94;
+    --text-accent: #800D36;
+
+    /* Status colors */
+    --success: #27866B;
+    --warning: #C58A32;
+    --danger: #B62E4E;
+    --info: #548EBB;
+
+    /* Typography */
+    --font-body: -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Arial, sans-serif;
+
+    --font-heading: Georgia, "Times New Roman", serif;
+
+    --font-xs: 12px;
+    --font-sm: 14px;
+    --font-md: 16px;
+    --font-lg: 20px;
+    --font-xl: 26px;
+    --font-xxl: 36px;
+    --font-display: 56px;
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-xxl: 48px;
+
+    /* Border radius */
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 32px;
+    --radius-full: 999px;
+
+    /* Shadows */
+    --shadow-sm: 0 4px 12px rgba(38, 51, 82, 0.06);
+    --shadow-md: 0 8px 24px rgba(38, 51, 82, 0.10);
+    --shadow-lg: 0 16px 48px rgba(38, 51, 82, 0.14);
+
+    /* Layout */
+    --sidebar-width: 280px;
+    --header-height: 72px;
+    --layout-gap: 28px;
+    --page-padding: 32px;
+
+    /* Animation */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 400ms ease;
+
+    /* Layers */
+    --z-sidebar: 20;
+    --z-header: 30;
+    --z-dropdown: 50;
+    --z-modal: 100;
+    --z-lessie: 200;
+}
+
+/* Dark mode */
+
+[data-theme="dark"] {
+    --brand-primary: #D17B9C;
+    --brand-secondary: #A8466C;
+    --brand-light: #583044;
+
+    --blue-primary: #76A9D2;
+    --blue-light: #344B67;
+    --blue-soft: #26364B;
+
+    --background: #151D2C;
+
+    --glass-background: rgba(25, 34, 51, 0.65);
+    --glass-background-hover: rgba(43, 55, 75, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.14);
+
+    --text-primary: #F4F6FC;
+    --text-secondary: #B8C5D9;
+    --text-muted: #93A3BC;
+    --text-accent: #E8A1BD;
+
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.25);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.35);
+}

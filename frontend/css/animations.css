@@ -1,0 +1,92 @@
+
+/* LESS - Animation System */
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sidebarEnter {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes headerEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Workspace animations */
+
+.sidebar {
+    animation: sidebarEnter 400ms ease both;
+}
+
+.workspace-header {
+    animation: headerEnter 400ms ease both;
+}
+
+.page-content > section {
+    animation: pageEnter 300ms ease both;
+}
+
+/* Interactive elements */
+
+.glass-card {
+    transition:
+        background 250ms ease,
+        border-color 250ms ease,
+        box-shadow 250ms ease;
+}
+
+.nav-item {
+    transition:
+        background 200ms ease,
+        color 200ms ease,
+        box-shadow 200ms ease,
+        transform 150ms ease;
+}
+
+.nav-item:active {
+    transform: scale(0.98);
+}
+
+.header-icon-button:active,
+.header-profile:active,
+.theme-option:active {
+    transform: scale(0.97);
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
