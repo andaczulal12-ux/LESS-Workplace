@@ -1,0 +1,486 @@
+﻿/* LESS - HR Center */
+
+.hr-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+}
+
+.hr-page [hidden] {
+    display: none !important;
+}
+
+.hr-page-heading {
+    padding: 16px 4px 8px;
+}
+
+.hr-page-heading h1 {
+    margin: 12px 0;
+    font-family: var(--font-heading);
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.hr-page-heading p {
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+
+/* Overview Cards */
+
+.hr-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.hr-overview-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 24px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    background: var(--glass-background);
+    backdrop-filter: blur(24px);
+    box-shadow: var(--shadow-sm);
+}
+
+.hr-overview-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 14px;
+    background: var(--brand-light);
+    color: var(--brand-primary);
+}
+
+.hr-overview-card span {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.hr-overview-card strong {
+    color: var(--text-primary);
+    font-size: 28px;
+    font-weight: 400;
+}
+
+
+/* Upload Card */
+
+.hr-upload-card {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    padding: 32px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    background: var(--glass-background);
+    backdrop-filter: blur(28px);
+    box-shadow: var(--shadow-sm);
+}
+
+.hr-card-heading h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.hr-card-heading p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.hr-upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+
+/* Scope Selection */
+
+.hr-scope-fieldset {
+    padding: 0;
+    margin: 0;
+    border: none;
+    min-width: 0;
+}
+
+.hr-scope-fieldset legend {
+    margin-bottom: 12px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.hr-scope-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.hr-scope-option {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 24px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+
+    background: var(--glass-background-hover);
+    color: var(--text-secondary);
+
+    cursor: pointer;
+    transition: background 150ms ease,
+                border-color 150ms ease;
+}
+
+.hr-scope-option input {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    accent-color: var(--brand-primary);
+}
+
+.hr-scope-option.active {
+    border-color: var(--brand-primary);
+    background: var(--brand-light);
+    color: var(--brand-primary);
+}
+
+.hr-scope-option strong {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.hr-scope-option span {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* Form Fields */
+
+.hr-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hr-field > label {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.hr-field input:not([type="file"]),
+.hr-field select,
+.hr-field textarea {
+    width: 100%;
+    padding: 14px 16px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+
+    background: var(--glass-background-hover);
+    color: var(--text-primary);
+
+    font: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.hr-field textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.hr-field select option {
+    background: var(--background);
+    color: var(--text-primary);
+}
+
+.hr-field input::placeholder,
+.hr-field textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.hr-field input:focus-visible,
+.hr-field select:focus-visible,
+.hr-field textarea:focus-visible,
+.hr-page button:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 3px;
+}
+
+
+/* PDF File Picker */
+
+.hr-file-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    min-height: 180px;
+    padding: 28px;
+
+    border: 1px dashed var(--text-muted);
+    border-radius: 20px;
+
+    background: var(--glass-background);
+    cursor: pointer;
+
+    text-align: center;
+}
+
+.hr-file-picker:hover {
+    border-color: var(--brand-primary);
+    background: var(--glass-background-hover);
+}
+
+.hr-file-picker svg {
+    color: var(--brand-primary);
+}
+
+.hr-file-picker strong {
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.hr-file-picker span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+#hr-file {
+    max-width: 100%;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 12px;
+}
+
+#hr-file::file-selector-button {
+    padding: 8px 12px;
+    margin-right: 10px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+
+    background: var(--glass-background-hover);
+    color: var(--brand-primary);
+    cursor: pointer;
+}
+
+
+/* Selected File */
+
+.hr-selected-file {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 16px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    background: var(--glass-background-hover);
+}
+
+.hr-selected-file > .icon {
+    flex-shrink: 0;
+    color: var(--brand-primary);
+}
+
+.hr-file-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+}
+
+.hr-file-details strong {
+    color: var(--text-primary);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.hr-file-details span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.hr-remove-file {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+
+/* Form Actions */
+
+.hr-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hr-primary-button,
+.hr-secondary-button {
+    padding: 14px 24px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.hr-primary-button {
+    border: 1px solid rgba(255,255,255,.25);
+
+    background: linear-gradient(
+        135deg,
+        #B94D76,
+        #800D36
+    );
+
+    color: white;
+}
+
+.hr-secondary-button {
+    border: 1px solid var(--glass-border);
+    background: var(--glass-background-hover);
+    color: var(--brand-primary);
+}
+
+.hr-page button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+/* Feedback */
+
+.hr-feedback {
+    padding: 16px 20px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+
+    background: var(--glass-background-hover);
+    color: var(--danger);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.hr-feedback[data-type="success"] {
+    color: var(--success);
+}
+
+
+/* Security Notice */
+
+.hr-security-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    padding: 24px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    background: var(--glass-background);
+}
+
+.hr-security-card > .icon {
+    flex-shrink: 0;
+    color: var(--brand-primary);
+}
+
+.hr-security-card h3 {
+    margin: 0 0 8px;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.hr-security-card p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* Responsive Layout */
+
+@media (max-width: 1000px) {
+
+    .hr-overview-grid {
+        gap: 12px;
+    }
+
+    .hr-overview-card {
+        padding: 18px;
+    }
+
+    .hr-overview-card strong {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .hr-overview-grid,
+    .hr-scope-options {
+        grid-template-columns: 1fr;
+    }
+
+    .hr-upload-card {
+        padding: 18px;
+    }
+
+    .hr-form-actions {
+        flex-direction: column;
+    }
+
+    .hr-form-actions button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hr-page * {
+        transition: none;
+    }
+}

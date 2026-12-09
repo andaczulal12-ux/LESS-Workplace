@@ -1,0 +1,427 @@
+﻿/* LESS - Time Tracking */
+
+.time-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+}
+
+.time-page [hidden] {
+    display: none !important;
+}
+
+.time-page-heading {
+    padding: 16px 4px 8px;
+}
+
+.time-page-heading h1 {
+    margin: 12px 0;
+    font-family: var(--font-heading);
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.time-page-heading p {
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+
+/* Clock Card */
+
+.time-clock-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+
+    min-height: 300px;
+    padding: 36px 24px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+
+    background: var(--glass-background);
+    backdrop-filter: blur(28px);
+    box-shadow: var(--shadow-sm);
+}
+
+.time-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 9px 16px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+
+    background: var(--glass-background-hover);
+    color: var(--text-secondary);
+
+    font-size: 13px;
+}
+
+.time-status-dot {
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+    background: var(--text-muted);
+}
+
+.time-status-dot[data-status="working"] {
+    background: var(--success);
+}
+
+.time-status-dot[data-status="on_break"] {
+    background: var(--warning);
+}
+
+.time-live-counter {
+    color: var(--text-primary);
+
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 3px;
+    line-height: 1.2;
+}
+
+.time-clock-description {
+    color: var(--text-secondary);
+    font-size: 14px;
+    text-align: center;
+}
+
+.time-clock-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+
+/* Buttons */
+
+.time-primary-button,
+.time-secondary-button {
+    min-width: 145px;
+    padding: 14px 24px;
+
+    border-radius: 14px;
+
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: transform 150ms ease,
+                opacity 150ms ease;
+}
+
+.time-primary-button {
+    border: 1px solid rgba(255,255,255,.25);
+
+    background: linear-gradient(
+        135deg,
+        #B94D76,
+        #800D36
+    );
+
+    color: white;
+}
+
+.time-secondary-button {
+    border: 1px solid var(--glass-border);
+
+    background: var(--glass-background-hover);
+    color: var(--brand-primary);
+}
+
+.time-primary-button:hover,
+.time-secondary-button:hover {
+    transform: translateY(-2px);
+}
+
+.time-page button:disabled {
+    opacity: .5;
+    cursor: wait;
+    transform: none;
+}
+
+.time-page button:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 3px;
+}
+
+
+/* Overview Cards */
+
+.time-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.time-overview-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+
+    padding: 24px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+
+    background: var(--glass-background);
+    backdrop-filter: blur(24px);
+    box-shadow: var(--shadow-sm);
+}
+
+.time-overview-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 14px;
+
+    background: var(--brand-light);
+    color: var(--brand-primary);
+}
+
+.time-overview-card span {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.time-overview-card strong {
+    color: var(--text-primary);
+    font-size: 30px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Work History */
+
+.time-history-card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+
+    min-width: 0;
+    padding: 26px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+
+    background: var(--glass-background);
+    backdrop-filter: blur(24px);
+    box-shadow: var(--shadow-sm);
+}
+
+.time-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.time-history-heading h2 {
+    margin: 0 0 8px;
+
+    font-family: var(--font-heading);
+    font-size: 26px;
+    font-weight: 400;
+
+    color: var(--text-primary);
+}
+
+.time-history-heading p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.time-refresh-button,
+.time-load-more {
+    padding: 10px 18px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+
+    background: var(--glass-background-hover);
+    color: var(--brand-primary);
+
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.time-load-more {
+    align-self: center;
+}
+
+
+/* History Table */
+
+.time-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.time-history-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+
+    text-align: left;
+}
+
+.time-history-table th {
+    padding: 14px 12px;
+
+    border-bottom: 1px solid var(--glass-border);
+
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.time-history-table td {
+    padding: 18px 12px;
+
+    border-bottom: 1px solid var(--glass-border);
+
+    color: var(--text-primary);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.time-history-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.time-history-table tbody tr:hover {
+    background: var(--glass-background);
+}
+
+
+/* Session Status */
+
+.time-history-status {
+    display: inline-flex;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+
+    background: var(--blue-soft);
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.time-history-status[data-status="completed"] {
+    background: #DCEFE5;
+    color: #246B50;
+}
+
+.time-history-status[data-status="working"] {
+    background: #DBEAFE;
+    color: #365F92;
+}
+
+.time-history-status[data-status="on_break"] {
+    background: #FCE8C7;
+    color: #946016;
+}
+
+
+/* Empty State and Errors */
+
+.time-history-empty {
+    padding: 30px 16px;
+
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.time-error {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 18px;
+
+    border-radius: 12px;
+
+    background: var(--glass-background-hover);
+    color: var(--danger);
+
+    font-size: 13px;
+    text-align: center;
+}
+
+
+/* Responsive Layout */
+
+@media (max-width: 1000px) {
+
+    .time-overview-grid {
+        gap: 12px;
+    }
+
+    .time-overview-card {
+        padding: 18px;
+    }
+
+    .time-overview-card strong {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .time-overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .time-clock-card {
+        min-height: 260px;
+        padding: 24px 16px;
+    }
+
+    .time-live-counter {
+        font-size: 38px;
+        letter-spacing: 1px;
+    }
+
+    .time-history-card {
+        padding: 16px;
+    }
+
+    .time-primary-button,
+    .time-secondary-button {
+        min-width: 110px;
+        padding: 12px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .time-page button {
+        transition: none;
+    }
+}

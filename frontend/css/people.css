@@ -1,0 +1,565 @@
+
+/* LESS - People Directory */
+
+.people-page {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* Page Heading */
+
+.people-heading {
+    padding: 16px 4px 8px;
+}
+
+.people-heading h1 {
+    margin: 12px 0;
+    font-family: var(--font-heading);
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.people-heading p {
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+
+/* Search & Filters */
+
+.people-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+    border-radius: 26px;
+
+    background: var(--glass-background);
+    border: 1px solid var(--glass-border);
+
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+}
+
+.people-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 18px;
+    min-height: 50px;
+
+    border-radius: 16px;
+    background: var(--glass-background);
+    border: 1px solid var(--glass-border);
+
+    color: var(--brand-primary);
+}
+
+.people-search input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 0;
+
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 14px;
+}
+
+.people-search:focus-within {
+    border-color: var(--brand-primary);
+}
+
+.people-search input::placeholder {
+    color: var(--text-muted);
+}
+
+.people-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.people-filter-button {
+    padding: 10px 18px;
+
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-background);
+
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 13px;
+
+    cursor: pointer;
+    transition: all 200ms ease;
+}
+
+.people-filter-button:hover {
+    background: var(--glass-background-hover);
+}
+
+.people-filter-button.active {
+    background: linear-gradient(
+        135deg,
+        #B94D76,
+        #800D36
+    );
+
+    color: white;
+    border-color: transparent;
+
+    box-shadow: 0 4px 12px rgba(128,13,54,.16);
+}
+
+
+/* Results */
+
+.people-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+}
+
+.people-results-count {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.people-refresh-button {
+    padding: 8px 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+
+    background: var(--glass-background);
+    color: var(--text-accent);
+
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.people-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+
+/* Employee Card */
+
+.employee-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    min-width: 0;
+    padding: 24px;
+    border-radius: 26px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.62),
+        rgba(255,255,255,.28)
+    );
+
+    border: 1px solid var(--glass-border);
+
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+
+    box-shadow: var(--shadow-sm);
+
+    transition:
+        transform 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.employee-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.employee-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+
+/* Employee Avatar */
+
+.employee-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 64px;
+    height: 64px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+        145deg,
+        #C86B91,
+        #800D36
+    );
+
+    color: white;
+    font-size: 21px;
+    font-weight: 500;
+
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow: 0 5px 16px rgba(128,13,54,.13);
+}
+
+
+/* Online Status */
+
+.employee-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 10px;
+    border-radius: 999px;
+
+    background: var(--glass-background);
+
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.employee-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+}
+
+.employee-status[data-status="online"] {
+    color: var(--success);
+}
+
+.employee-status[data-status="online"]
+.employee-status-dot {
+    background: var(--success);
+}
+
+
+/* Employee Information */
+
+.employee-card-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.employee-name {
+    font-family: var(--font-heading);
+    font-size: 23px;
+    font-weight: 400;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.employee-position {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.employee-department {
+    align-self: flex-start;
+
+    padding: 6px 12px;
+    margin-top: 5px;
+
+    border-radius: 999px;
+
+    background: var(--brand-light);
+    color: var(--brand-primary);
+
+    font-size: 11px;
+}
+
+.employee-card-divider {
+    height: 1px;
+    background: var(--glass-border);
+}
+
+
+/* Employee Actions */
+
+.employee-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.employee-profile-button {
+    border: none;
+    background: transparent;
+
+    color: var(--text-accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.employee-profile-button:hover {
+    text-decoration: underline;
+}
+
+.employee-message-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+
+    background: var(--glass-background);
+    color: var(--brand-primary);
+
+    cursor: pointer;
+    transition: background 200ms ease;
+}
+
+.employee-message-button:hover {
+    background: var(--brand-light);
+}
+
+.employee-own-account {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+
+/* Loading & Empty States */
+
+.people-state {
+    grid-column: 1 / -1;
+    padding: 48px 24px;
+    border-radius: 24px;
+
+    background: var(--glass-background);
+    border: 1px solid var(--glass-border);
+
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+
+/* Employee Profile Dialog */
+
+.employee-profile-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: calc(100% - 32px);
+    max-width: 520px;
+    max-height: 90vh;
+
+    padding: 30px;
+    overflow-y: auto;
+
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 30px;
+
+    background: rgba(235,242,252,.96);
+    color: var(--text-primary);
+
+    backdrop-filter: blur(35px);
+
+    box-shadow: 0 24px 80px rgba(20,30,50,.22);
+}
+
+.employee-profile-dialog::backdrop {
+    background: rgba(20,30,50,.3);
+    backdrop-filter: blur(6px);
+}
+
+.employee-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.employee-dialog-header h2 {
+    font-family: var(--font-heading);
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.employee-dialog-close {
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+    border: none;
+
+    background: var(--glass-background);
+    color: var(--text-primary);
+
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.employee-dialog-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    padding: 30px 0;
+    text-align: center;
+}
+
+.employee-dialog-identity .employee-avatar {
+    width: 90px;
+    height: 90px;
+    font-size: 30px;
+}
+
+.employee-dialog-name {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.employee-dialog-position {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.employee-dialog-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.employee-dialog-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+    padding: 16px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+
+    background: var(--glass-background);
+}
+
+.employee-dialog-field span {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.employee-dialog-field strong {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+
+/* Keyboard Accessibility */
+
+.people-page button:focus-visible,
+.employee-profile-dialog button:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 3px;
+}
+
+
+/* Dark Mode */
+
+[data-theme="dark"] .employee-card {
+    background: linear-gradient(
+        145deg,
+        rgba(43,55,75,.8),
+        rgba(25,34,51,.65)
+    );
+}
+
+[data-theme="dark"] .employee-profile-dialog {
+    background: rgba(25,34,51,.98);
+    border-color: var(--glass-border);
+}
+
+
+/* Responsive Layout */
+
+@media (max-width: 1500px) {
+    .people-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1100px) {
+    .people-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .people-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .people-toolbar {
+        padding: 18px;
+    }
+
+    .employee-dialog-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-profile-dialog {
+        padding: 22px;
+    }
+
+    .people-filter-button {
+        padding: 9px 13px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .employee-card,
+    .people-filter-button,
+    .employee-message-button {
+        transition: none;
+    }
+
+    .employee-card:hover {
+        transform: none;
+    }
+}

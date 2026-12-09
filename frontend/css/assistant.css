@@ -1,0 +1,479 @@
+﻿/* LESS - AI Assistant */
+
+.assistant-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+}
+
+.assistant-page [hidden] {
+    display: none !important;
+}
+
+.assistant-page-heading {
+    padding: 16px 4px 8px;
+}
+
+.assistant-page-heading h1 {
+    margin: 12px 0;
+    font-family: var(--font-heading);
+    font-size: clamp(32px, 3.5vw, 48px);
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.assistant-page-heading p {
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+
+/* Chat Card */
+
+.assistant-chat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 28px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+
+    background: var(--glass-background);
+    backdrop-filter: blur(28px);
+    box-shadow: var(--shadow-sm);
+}
+
+
+/* Chat Header */
+
+.assistant-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.assistant-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 52px;
+    height: 52px;
+
+    border-radius: 50%;
+    background: var(--brand-light);
+    color: var(--brand-primary);
+}
+
+.assistant-avatar .icon {
+    width: 26px;
+    height: 26px;
+}
+
+.assistant-identity {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 6px;
+}
+
+.assistant-identity h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 400;
+}
+
+.assistant-status {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.assistant-status[data-available="true"] {
+    color: var(--success);
+}
+
+.assistant-status[data-available="false"] {
+    color: var(--danger);
+}
+
+.assistant-clear-button {
+    padding: 10px 16px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+
+    background: var(--glass-background-hover);
+    color: var(--text-secondary);
+
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+
+/* Chat Messages */
+
+.assistant-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    min-height: 180px;
+    max-height: 480px;
+
+    padding: 12px 4px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.assistant-message {
+    display: flex;
+    width: 100%;
+}
+
+.assistant-message.user {
+    justify-content: flex-end;
+}
+
+.assistant-message.assistant {
+    justify-content: flex-start;
+}
+
+.assistant-message-bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    max-width: 85%;
+    min-width: 0;
+    padding: 18px 22px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+
+    background: var(--glass-background-hover);
+    color: var(--text-primary);
+}
+
+.assistant-message.user .assistant-message-bubble {
+    background: linear-gradient(
+        135deg,
+        #B94D76,
+        #800D36
+    );
+
+    color: white;
+    border-bottom-right-radius: 5px;
+}
+
+.assistant-message.assistant .assistant-message-bubble {
+    border-bottom-left-radius: 5px;
+}
+
+.assistant-message-label {
+    color: var(--brand-primary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.assistant-message.user .assistant-message-label {
+    color: rgba(255,255,255,.8);
+}
+
+.assistant-message-bubble p {
+    margin: 0;
+
+    font-size: 14px;
+    line-height: 1.75;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Thinking Animation */
+
+.assistant-thinking p {
+    animation: assistantThinking 1.5s ease-in-out infinite;
+}
+
+@keyframes assistantThinking {
+    0%, 100% {
+        opacity: .45;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+
+/* Suggested Prompts */
+
+.assistant-suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.assistant-suggestions > p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.assistant-suggestions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.assistant-suggestion-button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 20px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+
+    background: var(--glass-background);
+    color: var(--text-primary);
+
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+
+    transition: background 150ms ease,
+                transform 150ms ease;
+}
+
+.assistant-suggestion-button .icon {
+    width: 23px;
+    height: 23px;
+    color: var(--brand-primary);
+}
+
+.assistant-suggestion-button:hover:not(:disabled) {
+    background: var(--glass-background-hover);
+    transform: translateY(-2px);
+}
+
+
+/* Result Cards */
+
+.assistant-result-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    min-width: 0;
+    padding: 16px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+
+    background: var(--blue-soft);
+}
+
+.assistant-result-card strong {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.assistant-result-card span {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.assistant-action-button {
+    align-self: flex-start;
+
+    padding: 10px 16px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+
+    background: var(--glass-background-hover);
+    color: var(--brand-primary);
+
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.assistant-action-button:hover:not(:disabled) {
+    background: var(--brand-light);
+}
+
+
+/* Message Input */
+
+.assistant-input-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+
+    padding: 14px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+
+    background: var(--glass-background-hover);
+}
+
+.assistant-input-form:focus-within {
+    border-color: var(--brand-primary);
+}
+
+.assistant-input-form textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    max-height: 160px;
+
+    padding: 8px;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: var(--text-primary);
+
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+
+    resize: vertical;
+}
+
+.assistant-input-form textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.assistant-send-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    border: none;
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #B94D76,
+        #800D36
+    );
+
+    color: white;
+    cursor: pointer;
+}
+
+.assistant-page button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.assistant-page button:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 3px;
+}
+
+
+/* Error and Footer */
+
+.assistant-error {
+    padding: 14px 18px;
+
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+
+    background: var(--glass-background-hover);
+    color: var(--danger);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.assistant-footer {
+    color: var(--text-muted);
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+
+/* Responsive Layout */
+
+@media (max-width: 1000px) {
+
+    .assistant-suggestions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .assistant-chat-card {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .assistant-chat-card {
+        padding: 14px;
+        gap: 16px;
+    }
+
+    .assistant-message-bubble {
+        max-width: 94%;
+        padding: 14px;
+    }
+
+    .assistant-suggestion-button {
+        padding: 14px;
+        font-size: 12px;
+    }
+
+    .assistant-clear-button {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .assistant-avatar {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .assistant-page * {
+        animation: none;
+        transition: none;
+    }
+}
