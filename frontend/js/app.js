@@ -1,4 +1,6 @@
-﻿import { renderDocuments } from "./documents.js";
+﻿import { toggleQuickAssistant, closeQuickAssistant } from "./quick-assistant.js";
+import { initializeLessie } from "./lessie.js";
+import { renderDocuments } from "./documents.js";
 import { renderAssistant } from "./assistant.js";
 import { renderAdmin } from "./admin.js";
 import { renderHR } from "./hr.js";
@@ -80,6 +82,8 @@ function loadStyles() {
         "../css/inbox.css",
         "../css/time.css",
         "../css/earnings.css",
+        "../css/lessie.css",
+        "../css/quick-assistant.css",
         "../css/documents.css",
         "../css/assistant.css",
         "../css/admin.css",
@@ -380,6 +384,7 @@ function startHeartbeat() {
 /* Login Screen */
 
 function showLogin() {
+    closeQuickAssistant();
     stopHeartbeat();
 
     currentUser = null;
@@ -430,6 +435,8 @@ function showWorkspace(session) {
 
     renderHeader(currentUser, currentPermissions);
 
+    initializeLessie();
+
     const lessieLauncher = document.getElementById(
         "lessie-launcher"
     );
@@ -439,13 +446,13 @@ function showWorkspace(session) {
     );
 
     if (lessieIcon) {
-        lessieIcon.innerHTML = getIcon("sparkle");
+        initializeLessie();
     }
 
     if (!workspaceInitialized) {
         lessieLauncher.addEventListener(
             "click",
-            () => navigateTo("assistant")
+            () => toggleQuickAssistant()
         );
 
         window.addEventListener(
@@ -514,6 +521,9 @@ async function initializeApplication() {
 
 
 initializeApplication();
+
+
+
 
 
 

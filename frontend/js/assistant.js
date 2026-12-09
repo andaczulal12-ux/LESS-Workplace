@@ -1,4 +1,5 @@
-﻿import {
+﻿import { flyLessieTo } from "./lessie.js";
+import {
     askAssistant,
     getAssistantStatus,
     getSafeNavigationTarget,
@@ -556,6 +557,7 @@ export function renderAssistant(
             loadingMessage.parentElement.remove();
 
             renderAssistantResponse(response);
+            void guideWithLessie(response);
 
         } catch (error) {
 
@@ -721,4 +723,62 @@ export function renderAssistant(
     resetChat();
 
     checkAvailability();
+}
+
+async function guideWithLessie(response) {
+
+    const targets = {
+        find_document: "nav-documents",
+        find_employee: "nav-people",
+        get_working_hours: "nav-time",
+        get_earnings: "nav-earnings"
+    };
+
+    let targetId = targets[response.intent];
+
+    if (response.intent === "navigate") {
+
+        const result = response.result;
+
+        const candidates = [
+            result?.target_id,
+            result?.target,
+            result?.page,
+            result?.path
+        ];
+
+        const allowed = [
+            "dashboard",
+            "people",
+            "organization",
+            "messages",
+            "inbox",
+            "time",
+            "earnings",
+            "documents",
+            "profile"
+        ];
+
+        for (const candidate of candidates) {
+
+            if (typeof candidate !== "string") continue;
+
+            const name = candidate
+                .replace(/^nav-/, "")
+                .replace(/^[/#]+/, "");
+
+            if (allowed.includes(name)) {
+                targetId = `nav-${name}`;
+                break;
+            }
+        }
+    }
+
+    if (!targetId) return;
+
+    try {
+        await flyLessieTo(targetId);
+    } catch (error) {
+        console.warn("Lessie flight failed:", error);
+    }
 }
