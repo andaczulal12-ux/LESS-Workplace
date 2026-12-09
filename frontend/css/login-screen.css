@@ -1,0 +1,528 @@
+
+/* LESS - Authentication Screen */
+
+.less-login-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    width: 100%;
+    padding: 24px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(220,231,245,.18),
+            rgba(128,13,54,.08)
+        ),
+        url("../assets/images/login-background.webp");
+
+    background-size: cover;
+    background-position: center;
+}
+
+.less-login-card {
+    width: 100%;
+    max-width: 440px;
+
+    padding: 42px;
+    border-radius: 32px;
+
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(255,255,255,.9);
+
+    backdrop-filter: blur(35px);
+    -webkit-backdrop-filter: blur(35px);
+
+    box-shadow:
+        0 24px 80px rgba(30,40,65,.14),
+        inset 0 1px 5px rgba(255,255,255,.8);
+
+    color: #101522;
+}
+
+.less-login-brand {
+    font-family: var(--font-heading);
+    font-size: 58px;
+    letter-spacing: -3px;
+    text-align: center;
+}
+
+.less-login-slogan {
+    margin-top: 6px;
+    text-align: center;
+    color: #800D36;
+    font-size: 13px;
+    letter-spacing: .5px;
+}
+
+.less-login-heading {
+    margin-top: 38px;
+    margin-bottom: 28px;
+}
+
+.less-login-heading h1 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 34px;
+    font-weight: 400;
+}
+
+.less-login-heading p {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #45516A;
+}
+
+.less-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.less-login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.less-login-field label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.less-login-field input {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+
+    padding: 0 16px;
+    border-radius: 13px;
+
+    border: 1px solid rgba(255,255,255,.9);
+    background: rgba(255,255,255,.65);
+
+    font: inherit;
+    font-size: 14px;
+    color: #101522;
+
+    outline: none;
+
+    transition:
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.less-login-field input:focus {
+    border-color: #800D36;
+    box-shadow: 0 0 0 3px rgba(128,13,54,.08);
+}
+
+.less-login-field input::placeholder {
+    color: #727E94;
+}
+
+.less-password-wrapper {
+    position: relative;
+}
+
+.less-password-wrapper input {
+    padding-right: 65px;
+}
+
+.less-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+
+    padding: 6px;
+    border: none;
+    background: transparent;
+
+    color: #800D36;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.less-login-submit {
+    height: 52px;
+    margin-top: 6px;
+
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #A42C5A,
+        #800D36,
+        #650925
+    );
+
+    color: white;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    box-shadow: 0 6px 20px rgba(128,13,54,.18);
+
+    transition:
+        transform 200ms ease,
+        opacity 200ms ease;
+}
+
+.less-login-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.less-login-submit:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.less-login-submit:focus-visible,
+.less-password-toggle:focus-visible {
+    outline: 2px solid #800D36;
+    outline-offset: 3px;
+}
+
+.less-login-error {
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(182,46,78,.09);
+    color: #B62E4E;
+    font-size: 13px;
+}
+
+.less-login-footer {
+    margin-top: 30px;
+    text-align: center;
+    color: #727E94;
+    font-size: 12px;
+}
+
+/* Dark Mode */
+
+[data-theme="dark"] .less-login-screen {
+    background:
+        linear-gradient(
+            rgba(15,23,42,.65),
+            rgba(15,23,42,.65)
+        ),
+        url("../assets/images/login-background.webp");
+
+    background-size: cover;
+    background-position: center;
+}
+
+[data-theme="dark"] .less-login-card {
+    background: rgba(25,34,51,.8);
+    border-color: rgba(255,255,255,.14);
+    color: #F4F6FC;
+}
+
+[data-theme="dark"] .less-login-heading p {
+    color: #B8C5D9;
+}
+
+[data-theme="dark"] .less-login-slogan,
+[data-theme="dark"] .less-password-toggle {
+    color: #E8A1BD;
+}
+
+[data-theme="dark"] .less-login-field input {
+    background: rgba(255,255,255,.07);
+    border-color: rgba(255,255,255,.15);
+    color: #F4F6FC;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .less-login-screen {
+        padding: 16px;
+    }
+
+    .less-login-card {
+        padding: 28px;
+        border-radius: 24px;
+    }
+
+    .less-login-brand {
+        font-size: 48px;
+    }
+
+    .less-login-heading h1 {
+        font-size: 29px;
+    }
+}
+
+/* LESS - Authentication Screen */
+
+.less-login-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    width: 100%;
+    padding: 24px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(220,231,245,.18),
+            rgba(128,13,54,.08)
+        ),
+        url("../assets/images/login-background.webp");
+
+    background-size: cover;
+    background-position: center;
+}
+
+.less-login-card {
+    width: 100%;
+    max-width: 440px;
+
+    padding: 42px;
+    border-radius: 32px;
+
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(255,255,255,.9);
+
+    backdrop-filter: blur(35px);
+    -webkit-backdrop-filter: blur(35px);
+
+    box-shadow:
+        0 24px 80px rgba(30,40,65,.14),
+        inset 0 1px 5px rgba(255,255,255,.8);
+
+    color: #101522;
+}
+
+.less-login-brand {
+    font-family: var(--font-heading);
+    font-size: 58px;
+    letter-spacing: -3px;
+    text-align: center;
+}
+
+.less-login-slogan {
+    margin-top: 6px;
+    text-align: center;
+    color: #800D36;
+    font-size: 13px;
+    letter-spacing: .5px;
+}
+
+.less-login-heading {
+    margin-top: 38px;
+    margin-bottom: 28px;
+}
+
+.less-login-heading h1 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 34px;
+    font-weight: 400;
+}
+
+.less-login-heading p {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #45516A;
+}
+
+.less-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.less-login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.less-login-field label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.less-login-field input {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+
+    padding: 0 16px;
+    border-radius: 13px;
+
+    border: 1px solid rgba(255,255,255,.9);
+    background: rgba(255,255,255,.65);
+
+    font: inherit;
+    font-size: 14px;
+    color: #101522;
+
+    outline: none;
+
+    transition:
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.less-login-field input:focus {
+    border-color: #800D36;
+    box-shadow: 0 0 0 3px rgba(128,13,54,.08);
+}
+
+.less-login-field input::placeholder {
+    color: #727E94;
+}
+
+.less-password-wrapper {
+    position: relative;
+}
+
+.less-password-wrapper input {
+    padding-right: 65px;
+}
+
+.less-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+
+    padding: 6px;
+    border: none;
+    background: transparent;
+
+    color: #800D36;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.less-login-submit {
+    height: 52px;
+    margin-top: 6px;
+
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #A42C5A,
+        #800D36,
+        #650925
+    );
+
+    color: white;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    box-shadow: 0 6px 20px rgba(128,13,54,.18);
+
+    transition:
+        transform 200ms ease,
+        opacity 200ms ease;
+}
+
+.less-login-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.less-login-submit:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.less-login-submit:focus-visible,
+.less-password-toggle:focus-visible {
+    outline: 2px solid #800D36;
+    outline-offset: 3px;
+}
+
+.less-login-error {
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(182,46,78,.09);
+    color: #B62E4E;
+    font-size: 13px;
+}
+
+.less-login-footer {
+    margin-top: 30px;
+    text-align: center;
+    color: #727E94;
+    font-size: 12px;
+}
+
+/* Dark Mode */
+
+[data-theme="dark"] .less-login-screen {
+    background:
+        linear-gradient(
+            rgba(15,23,42,.65),
+            rgba(15,23,42,.65)
+        ),
+        url("../assets/images/login-background.webp");
+
+    background-size: cover;
+    background-position: center;
+}
+
+[data-theme="dark"] .less-login-card {
+    background: rgba(25,34,51,.8);
+    border-color: rgba(255,255,255,.14);
+    color: #F4F6FC;
+}
+
+[data-theme="dark"] .less-login-heading p {
+    color: #B8C5D9;
+}
+
+[data-theme="dark"] .less-login-slogan,
+[data-theme="dark"] .less-password-toggle {
+    color: #E8A1BD;
+}
+
+[data-theme="dark"] .less-login-field input {
+    background: rgba(255,255,255,.07);
+    border-color: rgba(255,255,255,.15);
+    color: #F4F6FC;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .less-login-screen {
+        padding: 16px;
+    }
+
+    .less-login-card {
+        padding: 28px;
+        border-radius: 24px;
+    }
+
+    .less-login-brand {
+        font-size: 48px;
+    }
+
+    .less-login-heading h1 {
+        font-size: 29px;
+    }
+}

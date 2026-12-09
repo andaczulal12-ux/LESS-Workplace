@@ -1,0 +1,232 @@
+
+/* LESS - User Profile */
+
+.profile-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+    padding: 32px;
+    margin-bottom: 24px;
+    border-radius: 26px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.62),
+        rgba(255,255,255,.28)
+    );
+
+    border: 1px solid rgba(255,255,255,.85);
+
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+
+    box-shadow:
+        inset 0 1px 5px rgba(255,255,255,.7),
+        var(--shadow-sm);
+}
+
+.profile-section-heading h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.profile-section-heading p {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.profile-large-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+
+    background: linear-gradient(
+        145deg,
+        #D8759D,
+        #A01B50 55%,
+        #71082D
+    );
+
+    border: 2px solid rgba(255,255,255,.8);
+
+    color: white;
+    font-size: 34px;
+    font-weight: 500;
+
+    box-shadow: var(--shadow-md);
+}
+
+.profile-identity-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.profile-name {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.profile-position {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+.profile-role {
+    display: inline-flex;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(128,13,54,.09);
+    color: var(--text-accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.profile-divider {
+    height: 1px;
+    background: rgba(95,110,140,.18);
+}
+
+.profile-fields {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--glass-background);
+    border: 1px solid var(--glass-border);
+}
+
+.profile-field-label {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.profile-field-value {
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* Dark Mode */
+
+[data-theme="dark"] .profile-panel {
+    background: linear-gradient(
+        145deg,
+        rgba(40,53,75,.85),
+        rgba(25,34,51,.65)
+    );
+
+    border-color: rgba(255,255,255,.14);
+    box-shadow: var(--shadow-md);
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+    .profile-panel {
+        padding: 24px;
+    }
+
+    .profile-fields {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .profile-panel {
+        padding: 18px;
+        gap: 20px;
+    }
+
+    .profile-identity {
+        gap: 14px;
+    }
+
+    .profile-large-avatar {
+        width: 65px;
+        height: 65px;
+        font-size: 24px;
+    }
+
+    .profile-name {
+        font-size: 22px;
+    }
+
+    .profile-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-section-heading h2 {
+        font-size: 26px;
+    }
+}
+
+/* Account Session */
+
+.account-session-section {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.account-session-section h2 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: 24px;
+    color: var(--text-primary);
+}
+
+.account-session-section p {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.less-logout-button {
+    margin-top: 18px;
+    padding: 12px 24px;
+    border: 1px solid var(--brand-primary);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--brand-primary);
+    font: inherit;
+    cursor: pointer;
+    transition: background 200ms ease;
+}
+
+.less-logout-button:hover {
+    background: var(--glass-background-hover);
+}
+

@@ -1,143 +1,86 @@
 
-// LESS - Authentication
-
 import {
-    apiRequest,
+    api,
     getToken,
     setToken,
-    removeToken
+    clearToken
 } from "./api.js";
 
+
 export async function login(email, password) {
-    const result = await apiRequest(
+    clearToken();
+
+    const response = await api.post(
         "/auth/login",
         {
-            method: "POST",
-            authenticated: false,
-            body: JSON.stringify({
-                email,
-                password
-            })
+            email: email.trim().toLowerCase(),
+            password
         }
     );
 
     if (
-        typeof result.access_token !== "string" ||
-        !result.access_token
+        typeof response.access_token !== "string" ||
+        !response.access_token
     ) {
         throw new Error("Invalid login response.");
     }
 
-    setToken(result.access_token);
+    setToken(response.access_token);
 
-    return result;
+    try {
+        return await getSession();
+
+    } catch (error) {
+        clearToken();
+        throw error;
+    }
 }
+
 
 export async function getCurrentUser() {
-    return apiRequest("/auth/me");
+    return api.get("/auth/me");
 }
+
 
 export async function getPermissions() {
-    return apiRequest("/auth/permissions");
-}
-
-export function logout() {
-    removeToken();
-
-    window.location.replace(
-        "/app/pages/login.html"
+    const response = await api.get(
+        "/auth/permissions"
     );
+
+    return response.permissions;
 }
 
-export async function requireAuth() {
+
+export async function getSession() {
     if (!getToken()) {
-        logout();
         return null;
     }
 
-    return getCurrentUser();
+    const [user, permissions] = await Promise.all([
+        getCurrentUser(),
+        getPermissions()
+    ]);
+
+    return {
+        user,
+        permissions
+    };
 }
 
-/* Login page */
 
-const loginForm =
-    document.getElementById("login-form");
+export function isAuthenticated() {
+    return Boolean(getToken());
+}
 
-if (loginForm) {
-    const emailInput =
-        document.getElementById("email");
 
-    const passwordInput =
-        document.getElementById("password");
+export function logout() {
+    clearToken();
 
-    const loginButton =
-        document.getElementById("login-button");
+    window.location.hash = "login";
+    window.location.reload();
+}
 
-    const errorBox =
-        document.getElementById("login-error");
 
-    const togglePassword =
-        document.getElementById("toggle-password");
-
-    togglePassword.addEventListener(
-        "click",
-        () => {
-            const isHidden =
-                passwordInput.type === "password";
-
-            passwordInput.type =
-                isHidden ? "text" : "password";
-
-            togglePassword.textContent =
-                isHidden ? "Hide" : "Show";
-
-            togglePassword.setAttribute(
-                "aria-label",
-                isHidden
-                    ? "Hide password"
-                    : "Show password"
-            );
-
-            togglePassword.setAttribute(
-                "aria-pressed",
-                String(isHidden)
-            );
-        }
-    );
-
-    loginForm.addEventListener(
-        "submit",
-        async (event) => {
-            event.preventDefault();
-
-            errorBox.hidden = true;
-            errorBox.textContent = "";
-
-            loginButton.disabled = true;
-            loginButton.textContent =
-                "Signing in...";
-
-            try {
-                await login(
-                    emailInput.value.trim(),
-                    passwordInput.value
-                );
-
-                window.location.replace(
-                    "/app/"
-                );
-
-            } catch (error) {
-                errorBox.textContent =
-                    error.message;
-
-                errorBox.hidden = false;
-
-            } finally {
-                loginButton.disabled = false;
-                loginButton.textContent =
-                    "Sign in →";
-            }
-        }
-    );
+export async function sendHeartbeat() {
+    return api.post("/presence/heartbeat");
 }

@@ -15,17 +15,29 @@ import {
     setTheme
 } from "./theme.js";
 
+import { renderDashboard } from "./dashboard.js";
+import { renderProfile } from "./profile.js";
+import { renderLogin } from "./login.js";
 
-const PREVIEW_PERMISSIONS = [
-    "view_own_profile",
-    "view_employee_directory",
-    "send_messages",
-    "view_department_emails",
-    "view_own_work_hours",
-    "view_own_earnings",
-    "view_own_documents",
-    "use_ai_assistant"
-];
+import {
+    getSession,
+    logout,
+    sendHeartbeat
+} from "./auth.js";
+
+import { clearToken } from "./api.js";
+
+
+/* Application State */
+
+let currentUser = null;
+let currentPermissions = [];
+let heartbeatTimer = null;
+
+let workspaceLayout = null;
+let loginContainer = null;
+
+let workspaceInitialized = false;
 
 
 const PAGE_TITLES = {
@@ -44,79 +56,113 @@ const PAGE_TITLES = {
 };
 
 
-function loadHeaderStyles() {
-    const stylesheet = document.createElement("link");
+/* Stylesheets */
 
-    stylesheet.rel = "stylesheet";
-
-    stylesheet.href = new URL(
+function loadStyles() {
+    const styles = [
         "../css/header.css",
-        import.meta.url
-    ).href;
+        "../css/dashboard.css",
+        "../css/profile.css",
+        "../css/login-screen.css"
+    ];
 
-    document.head.append(stylesheet);
+    styles.forEach(path => {
+        const link = document.createElement("link");
+
+        link.rel = "stylesheet";
+
+        link.href = new URL(
+            path,
+            import.meta.url
+        ).href;
+
+        document.head.append(link);
+    });
 }
 
 
+/* Settings */
+
 function renderSettings(content) {
-    content.innerHTML = `
-        <section class="glass-card settings-panel">
+    content.replaceChildren();
 
-            <h1>Settings</h1>
+    renderProfile(content, currentUser);
 
-            <div class="appearance-section">
+    const settings = document.createElement("section");
 
-                <h2>Appearance</h2>
+    settings.className = "glass-card settings-panel";
 
-                <p>Choose how your workspace looks.</p>
+    settings.innerHTML = `
+        <h1>Settings</h1>
 
-                <div class="theme-options">
+        <div class="appearance-section">
 
-                    <button
-                        type="button"
-                        class="theme-option"
-                        data-theme-choice="light"
-                    >
-                        <div class="theme-preview light-preview">
-                            <div class="preview-sidebar"></div>
-                            <div class="preview-content">
-                                <div></div>
-                                <div></div>
-                            </div>
+            <h2>Appearance</h2>
+
+            <p>Choose how your workspace looks.</p>
+
+            <div class="theme-options">
+
+                <button
+                    type="button"
+                    class="theme-option"
+                    data-theme-choice="light"
+                >
+                    <div class="theme-preview light-preview">
+                        <div class="preview-sidebar"></div>
+
+                        <div class="preview-content">
+                            <div></div>
+                            <div></div>
                         </div>
+                    </div>
 
-                        <span>Light Mode</span>
-                    </button>
+                    <span>Light Mode</span>
+                </button>
 
-                    <button
-                        type="button"
-                        class="theme-option"
-                        data-theme-choice="dark"
-                    >
-                        <div class="theme-preview dark-preview">
-                            <div class="preview-sidebar"></div>
-                            <div class="preview-content">
-                                <div></div>
-                                <div></div>
-                            </div>
+                <button
+                    type="button"
+                    class="theme-option"
+                    data-theme-choice="dark"
+                >
+                    <div class="theme-preview dark-preview">
+                        <div class="preview-sidebar"></div>
+
+                        <div class="preview-content">
+                            <div></div>
+                            <div></div>
                         </div>
+                    </div>
 
-                        <span>Dark Mode</span>
-                    </button>
-
-                </div>
+                    <span>Dark Mode</span>
+                </button>
 
             </div>
 
-        </section>
+        </div>
+
+        <div class="account-session-section">
+
+            <h2>Account session</h2>
+
+            <p>Sign out of your LESS account.</p>
+
+            <button
+                type="button"
+                class="less-logout-button"
+            >
+                Sign out
+            </button>
+
+        </div>
     `;
 
-    const buttons = content.querySelectorAll(
+    const themeButtons = settings.querySelectorAll(
         "[data-theme-choice]"
     );
 
     function updateSelection() {
-        buttons.forEach(button => {
+        themeButtons.forEach(button => {
             const selected =
                 button.dataset.themeChoice === getTheme();
 
@@ -132,18 +178,34 @@ function renderSettings(content) {
         });
     }
 
-    buttons.forEach(button => {
+    themeButtons.forEach(button => {
         button.addEventListener("click", () => {
             setTheme(button.dataset.themeChoice);
+
             updateSelection();
         });
     });
 
+    settings.querySelector(
+        ".less-logout-button"
+    ).addEventListener("click", () => {
+        stopHeartbeat();
+        logout();
+    });
+
     updateSelection();
+
+    content.append(settings);
 }
 
 
+/* Page Rendering */
+
 function renderPage() {
+    if (!currentUser) {
+        return;
+    }
+
     const pageId = getPageFromHash();
 
     setActivePage(pageId);
@@ -152,57 +214,218 @@ function renderPage() {
         "page-content"
     );
 
-    document.title =
-        (PAGE_TITLES[pageId] || "Home")
-        + " | LESS Workplace";
+    const title = PAGE_TITLES[pageId] || "Home";
 
-    if (pageId === "profile") {
-        renderSettings(content);
+    document.title = `${title} | LESS`;
+
+    if (pageId === "dashboard") {
+        renderDashboard(content, currentUser, currentPermissions);
+
         return;
     }
 
-    const panel = document.createElement("section");
+    if (pageId === "profile") {
+        renderSettings(content);
+
+        return;
+    }
+
+    const placeholder = document.createElement(
+        "section"
+    );
+
+    placeholder.className =
+        "glass-card page-placeholder";
+
     const heading = document.createElement("h1");
+    heading.textContent = title;
+
     const description = document.createElement("p");
-
-    panel.className = "glass-card page-placeholder";
-
-    heading.textContent =
-        PAGE_TITLES[pageId] || "Home";
 
     description.textContent =
         "Workspace interface under development.";
 
-    panel.append(heading, description);
+    placeholder.append(heading, description);
 
-    content.replaceChildren(panel);
+    content.replaceChildren(placeholder);
 }
 
 
-function initializeApplication() {
-    initializeTheme();
+/* Presence */
 
-    loadHeaderStyles();
+function stopHeartbeat() {
+    if (heartbeatTimer !== null) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+    }
+}
 
-    renderNavigation(PREVIEW_PERMISSIONS);
 
-    renderHeader();
+async function updatePresence() {
+    try {
+        await sendHeartbeat();
 
-    document.getElementById("lessie-icon").innerHTML =
-        getIcon("sparkle");
+    } catch (error) {
+        if (error.status === 401) {
+            stopHeartbeat();
+            showLogin();
 
-    document.getElementById("lessie-launcher")
-        .addEventListener("click", () => {
-            navigateTo("assistant");
-        });
+        } else {
+            console.warn("Presence update failed.");
+        }
+    }
+}
 
-    window.addEventListener(
-        "hashchange",
-        renderPage
+
+function startHeartbeat() {
+    stopHeartbeat();
+
+    updatePresence();
+
+    heartbeatTimer = setInterval(
+        updatePresence,
+        60000
+    );
+}
+
+
+/* Login Screen */
+
+function showLogin() {
+    stopHeartbeat();
+
+    currentUser = null;
+    currentPermissions = [];
+
+    clearToken();
+
+    workspaceLayout.style.display = "none";
+
+    const content = document.getElementById(
+        "page-content"
     );
 
+    content.replaceChildren();
+
+    loginContainer.style.display = "block";
+
+    document.title = "Sign in | LESS";
+
+    history.replaceState(
+        null,
+        "",
+        "#login"
+    );
+
+    renderLogin(
+        loginContainer,
+        async session => {
+            showWorkspace(session);
+        }
+    );
+}
+
+
+/* Workspace */
+
+function showWorkspace(session) {
+    currentUser = session.user;
+
+    currentPermissions = session.permissions;
+
+    loginContainer.replaceChildren();
+    loginContainer.style.display = "none";
+
+    workspaceLayout.style.display = "";
+
+    renderNavigation(currentPermissions);
+
+    renderHeader(currentUser, currentPermissions);
+
+    const lessieLauncher = document.getElementById(
+        "lessie-launcher"
+    );
+
+    const lessieIcon = lessieLauncher.querySelector(
+        ".lessie-icon"
+    );
+
+    if (lessieIcon) {
+        lessieIcon.innerHTML = getIcon("sparkle");
+    }
+
+    if (!workspaceInitialized) {
+        lessieLauncher.addEventListener(
+            "click",
+            () => navigateTo("assistant")
+        );
+
+        window.addEventListener(
+            "hashchange",
+            renderPage
+        );
+
+        workspaceInitialized = true;
+    }
+
+    if (
+        !window.location.hash ||
+        window.location.hash === "#login"
+    ) {
+        history.replaceState(
+            null,
+            "",
+            "#dashboard"
+        );
+    }
+
     renderPage();
+
+    startHeartbeat();
+}
+
+
+/* Initialization */
+
+async function initializeApplication() {
+    initializeTheme();
+
+    loadStyles();
+
+    workspaceLayout = document.querySelector(
+        ".workspace-layout"
+    );
+
+    workspaceLayout.style.display = "none";
+
+    loginContainer = document.createElement("div");
+
+    loginContainer.id = "login-container";
+
+    document.body.append(loginContainer);
+
+    try {
+        const session = await getSession();
+
+        if (session) {
+            showWorkspace(session);
+
+        } else {
+            showLogin();
+        }
+
+    } catch (error) {
+        console.error(
+            "Session initialization failed:",
+            error
+        );
+
+        showLogin();
+    }
 }
 
 
 initializeApplication();
+
+
+

@@ -441,3 +441,22 @@ def get_company_overview(
     finally:
 
         connection.close()
+
+# Frontend Integration
+
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+FRONTEND_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "frontend"
+)
+
+app.mount(
+    "/app",
+    StaticFiles(
+        directory=FRONTEND_PATH,
+        html=True
+    ),
+    name="frontend"
+)

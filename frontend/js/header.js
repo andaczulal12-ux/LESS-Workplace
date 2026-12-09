@@ -1,96 +1,159 @@
 
-import { navigateTo } from "./navigation.js";
+import {
+    getIcon,
+    navigateTo
+} from "./navigation.js";
 
-const SEARCH_PAGES = {
-    home: "dashboard",
-    dashboard: "dashboard",
-    people: "people",
-    organization: "organization",
-    messages: "messages",
-    inbox: "inbox",
-    time: "time",
-    earnings: "earnings",
-    documents: "documents",
-    settings: "profile",
-    profile: "profile",
-    help: "assistant"
-};
 
-export function renderHeader() {
-    const main = document.querySelector(".workspace-main");
+let searchShortcut = null;
 
-    if (!main) return;
 
-    let header = document.querySelector(".workspace-header");
+function getInitials(name) {
+    return (name || "User")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part.charAt(0).toUpperCase())
+        .join("");
+}
 
-    if (!header) {
-        header = document.createElement("header");
-        header.className = "workspace-header";
-        main.prepend(header);
-    }
+
+export function renderHeader(
+    user,
+    permissions = []
+) {
+    const header = document.getElementById(
+        "workspace-header"
+    );
 
     header.innerHTML = `
-        <form class="header-search" id="header-search-form">
+        <div class="header-left"></div>
 
-            <svg viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2">
-                <circle cx="10.5" cy="10.5" r="7"/>
-                <path d="m16 16 5 5"/>
-            </svg>
+        <form class="header-search">
+
+            ${getIcon("search")}
 
             <input
-                id="workspace-search"
                 type="search"
-                placeholder="Search in LESS..."
-                aria-label="Search workspace pages"
+                placeholder="Search workspace..."
+                aria-label="Search workspace"
                 autocomplete="off"
             >
 
-            <span class="search-shortcut">Ctrl K</span>
+            <span class="search-shortcut">
+                Ctrl K
+            </span>
 
         </form>
 
         <div class="header-actions">
 
             <button
-                class="header-icon-button"
-                id="notification-button"
-                aria-label="Open inbox"
                 type="button"
+                class="header-icon-button"
+                id="header-notifications"
+                aria-label="Notifications"
             >
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                    <path d="M10 21h4"/>
-                </svg>
-
-                <span class="notification-dot" hidden></span>
+                ${getIcon("bell")}
             </button>
 
             <button
-                class="header-profile"
-                id="header-profile-button"
-                aria-label="Open profile settings"
                 type="button"
+                class="header-profile-button"
+                aria-label="Open profile"
             >
-                <span class="profile-avatar">ZY</span>
 
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2">
+                <span class="header-avatar"></span>
+
+                <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                >
                     <path d="m6 9 6 6 6-6"/>
                 </svg>
+
             </button>
 
         </div>
     `;
 
-    const searchInput =
-        document.getElementById("workspace-search");
+    const avatar = header.querySelector(
+        ".header-avatar"
+    );
 
-    document.getElementById("header-search-form")
-        .addEventListener("submit", (event) => {
+    avatar.textContent = getInitials(
+        user.full_name
+    );
+
+    const profileButton = header.querySelector(
+        ".header-profile-button"
+    );
+
+    profileButton.title =
+        `${user.full_name} — ${user.position}`;
+
+    profileButton.addEventListener(
+        "click",
+        () => navigateTo("profile")
+    );
+
+
+    const allowed = new Set(permissions);
+
+    const notifications = header.querySelector(
+        "#header-notifications"
+    );
+
+    notifications.hidden = !allowed.has(
+        "view_department_emails"
+    );
+
+    notifications.addEventListener(
+        "click",
+        () => navigateTo("inbox")
+    );
+
+
+    const pages = [
+        ["home", "dashboard", null],
+        ["dashboard", "dashboard", null],
+        ["people", "people", "view_employee_directory"],
+        ["organization", "organization", "view_employee_directory"],
+        ["messages", "messages", "send_messages"],
+        ["inbox", "inbox", "view_department_emails"],
+        ["time", "time", "view_own_work_hours"],
+        ["earnings", "earnings", "view_own_earnings"],
+        ["documents", "documents", "view_own_documents"],
+        ["settings", "profile", "view_own_profile"],
+        ["profile", "profile", "view_own_profile"],
+        ["assistant", "assistant", "use_ai_assistant"],
+        ["hr", "hr", "manage_employee_documents"],
+        ["admin", "admin", "manage_users"]
+    ].filter(
+        page => !page[2] || allowed.has(page[2])
+    );
+
+
+    const searchForm = header.querySelector(
+        ".header-search"
+    );
+
+    const searchInput = searchForm.querySelector(
+        "input"
+    );
+
+    searchInput.addEventListener("input", () => {
+        searchInput.setCustomValidity("");
+    });
+
+    searchForm.addEventListener(
+        "submit",
+        event => {
             event.preventDefault();
 
             const query = searchInput.value
@@ -99,43 +162,46 @@ export function renderHeader() {
 
             if (!query) return;
 
-            const match = Object.keys(SEARCH_PAGES)
-                .find(key => key === query)
-                || Object.keys(SEARCH_PAGES)
-                .find(key => key.startsWith(query));
+            const match =
+                pages.find(page => page[0] === query) ||
+                pages.find(page => page[0].startsWith(query));
 
             if (match) {
-                navigateTo(SEARCH_PAGES[match]);
+                navigateTo(match[1]);
                 searchInput.value = "";
+                searchInput.blur();
+
             } else {
                 searchInput.setCustomValidity(
                     "No matching workspace page."
                 );
+
                 searchInput.reportValidity();
             }
-        });
+        }
+    );
 
-    searchInput.addEventListener("input", () => {
-        searchInput.setCustomValidity("");
-    });
 
-    document.getElementById("notification-button")
-        .addEventListener("click", () => {
-            navigateTo("inbox");
-        });
+    if (searchShortcut) {
+        document.removeEventListener(
+            "keydown",
+            searchShortcut
+        );
+    }
 
-    document.getElementById("header-profile-button")
-        .addEventListener("click", () => {
-            navigateTo("profile");
-        });
-
-    document.addEventListener("keydown", (event) => {
+    searchShortcut = event => {
         if (
-            (event.ctrlKey || event.metaKey)
-            && event.key.toLowerCase() === "k"
+            (event.ctrlKey || event.metaKey) &&
+            event.key.toLowerCase() === "k" &&
+            header.getClientRects().length > 0
         ) {
             event.preventDefault();
             searchInput.focus();
         }
-    });
+    };
+
+    document.addEventListener(
+        "keydown",
+        searchShortcut
+    );
 }

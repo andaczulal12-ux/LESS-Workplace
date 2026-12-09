@@ -1,111 +1,143 @@
 
-// LESS - Application Entry Point
+const API_BASE_URL = window.location.origin;
 
-import {
-    renderNavigation,
-    getPageFromHash,
-    setActivePage,
-    navigateTo,
-    getIcon
-} from "./navigation.js";
+const TOKEN_KEY = "less_access_token";
 
 
-/*
-    Temporary frontend preview.
-
-    These permissions are only used to
-    preview the interface.
-
-    They do not grant backend access.
-
-    Replace with authenticated permissions
-    during frontend/backend integration.
-*/
-
-const PREVIEW_PERMISSIONS = [
-    "view_own_profile",
-    "view_employee_directory",
-    "send_messages",
-    "view_department_emails",
-    "view_own_work_hours",
-    "view_own_earnings",
-    "view_own_documents",
-    "use_ai_assistant"
-];
-
-
-const PAGE_TITLES = {
-    dashboard: "Home",
-    people: "People",
-    organization: "Organization",
-    messages: "Messages",
-    inbox: "Inbox",
-    time: "Time",
-    earnings: "Earnings",
-    documents: "Documents",
-    profile: "Settings",
-    assistant: "Lessie Assistant",
-    hr: "HR Center",
-    admin: "Administration"
-};
-
-
-function renderPage() {
-    const pageId = getPageFromHash();
-
-    setActivePage(pageId);
-
-    const content = document.getElementById(
-        "page-content"
-    );
-
-    const title = PAGE_TITLES[pageId];
-
-    content.replaceChildren();
-
-    const panel = document.createElement("section");
-
-    panel.className =
-        "glass-card page-placeholder";
-
-    const heading = document.createElement("h1");
-
-    heading.textContent = title;
-
-    const description = document.createElement("p");
-
-    description.textContent =
-        "Workspace interface under development.";
-
-    panel.append(heading, description);
-
-    content.append(panel);
-
-    document.title =
-        `${title} | LESS Workplace`;
+export function getToken() {
+    return sessionStorage.getItem(TOKEN_KEY);
 }
 
 
-function initializeApplication() {
-    renderNavigation(PREVIEW_PERMISSIONS);
+export function setToken(token) {
+    sessionStorage.setItem(TOKEN_KEY, token);
+}
 
-    document.getElementById(
-        "lessie-icon"
-    ).innerHTML = getIcon("sparkle");
 
-    document.getElementById(
-        "lessie-launcher"
-    ).addEventListener("click", () => {
-        navigateTo("assistant");
+export function clearToken() {
+    sessionStorage.removeItem(TOKEN_KEY);
+}
+
+
+export class ApiError extends Error {
+    constructor(message, status) {
+        super(message);
+
+        this.name = "ApiError";
+        this.status = status;
+    }
+}
+
+
+export async function apiRequest(
+    endpoint,
+    options = {}
+) {
+    const url = new URL(endpoint, API_BASE_URL);
+
+    if (url.origin !== API_BASE_URL) {
+        throw new Error("Invalid API destination.");
+    }
+
+    const headers = new Headers(
+        options.headers || {}
+    );
+
+    headers.set("Accept", "application/json");
+
+    const token = getToken();
+
+    if (token) {
+        headers.set(
+            "Authorization",
+            `Bearer ${token}`
+        );
+    }
+
+    let body = options.body;
+
+    if (
+        body != null &&
+        typeof body === "object" &&
+        !(body instanceof FormData) &&
+        !(body instanceof Blob)
+    ) {
+        headers.set(
+            "Content-Type",
+            "application/json"
+        );
+
+        body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, {
+        ...options,
+        headers,
+        body,
+        cache: "no-store",
+        redirect: "error"
     });
 
-    window.addEventListener(
-        "hashchange",
-        renderPage
-    );
+    if (response.status === 401) {
+        clearToken();
+    }
 
-    renderPage();
+    if (!response.ok) {
+        let message = `Request failed (${response.status})`;
+
+        try {
+            const error = await response.json();
+
+            if (typeof error.detail === "string") {
+                message = error.detail;
+            }
+        } catch {
+            // Keep the default error message.
+        }
+
+        throw new ApiError(
+            message,
+            response.status
+        );
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    const contentType =
+        response.headers.get("content-type") || "";
+
+    if (contentType.includes("application/json")) {
+        return response.json();
+    }
+
+    return response.blob();
 }
 
 
-initializeApplication();
+export const api = {
+    get(endpoint) {
+        return apiRequest(endpoint);
+    },
+
+    post(endpoint, body) {
+        return apiRequest(endpoint, {
+            method: "POST",
+            body
+        });
+    },
+
+    patch(endpoint, body) {
+        return apiRequest(endpoint, {
+            method: "PATCH",
+            body
+        });
+    },
+
+    delete(endpoint) {
+        return apiRequest(endpoint, {
+            method: "DELETE"
+        });
+    }
+};
