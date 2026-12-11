@@ -1223,3 +1223,40 @@ html[data-theme="light"] body.workspace-page {
     to { opacity: 1; }
 }
 
+
+/* Authentication Layout Isolation */
+
+.workspace-layout[style*="display: none"] {
+    display: none !important;
+}
+
+#login-container[style*="display: none"] {
+    display: none !important;
+}
+
+#login-container:not([style*="display: none"]) {
+    width: 100%;
+    min-height: calc(100dvh / 0.9);
+}
+
+#login-container .less-login-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(100dvh / 0.9);
+    padding: 24px;
+    background-image: url("../assets/images/login-background.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+@media (max-width: 1023px) {
+    #login-container:not([style*="display: none"]),
+    #login-container .less-login-screen {
+        min-height: 100dvh;
+    }
+}
+
