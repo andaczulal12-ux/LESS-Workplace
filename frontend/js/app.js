@@ -1,4 +1,4 @@
-import { toggleQuickAssistant, closeQuickAssistant } from "./quick-assistant.js";
+﻿import { toggleQuickAssistant, closeQuickAssistant } from "./quick-assistant.js?v=15";
 import { initializeLessie } from "./lessie.js";
 import { renderDocuments } from "./documents.js";
 import { renderAssistant } from "./assistant.js";
@@ -19,7 +19,7 @@ import {
     getIcon
 } from "./navigation.js";
 
-import { renderHeader } from "./header.js";
+import { renderHeader } from "./header.js?v=14";
 
 import {
     initializeTheme,
@@ -521,3 +521,5 @@ async function initializeApplication() {
 
 
 initializeApplication();
+
+

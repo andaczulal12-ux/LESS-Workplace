@@ -1,9 +1,68 @@
-import { isGuideTarget, guideToTarget } from "./navigation-engine.js";
+﻿import { isGuideTarget, guideToTarget } from "./navigation-engine.js";
 import { askWithTimeout } from "./assistant-utils.js";
 import { flyLessieTo } from "./lessie.js";
 import { navigateTo } from "./navigation.js";
 
 let panel = null;
+let positionObserver = null;
+
+function positionQuickAssistant() {
+    if (!panel) return;
+
+    const launcher = document.getElementById("lessie-launcher");
+    const sidebar = document.getElementById("sidebar");
+
+    if (!launcher) return;
+
+    const collapsed = document.querySelector(".workspace-layout")
+        ?.classList.contains("sidebar-collapsed");
+
+    const anchor = launcher.getBoundingClientRect();
+    const scale = Number(getComputedStyle(document.documentElement).zoom) || 1;
+
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const gap = 14;
+
+    panel.style.setProperty("position", "fixed", "important");
+    panel.style.setProperty("bottom", "auto", "important");
+    panel.style.setProperty("right", "auto", "important");
+    panel.style.setProperty("box-sizing", "border-box");
+
+    panel.style.width = `${Math.min(350, (viewportWidth - 28) / scale)}px`;
+
+    const belowLauncher = collapsed || !sidebar;
+    const availableHeight = belowLauncher
+        ? viewportHeight - anchor.bottom - gap * 2
+        : viewportHeight - gap * 2;
+
+    panel.style.maxHeight = `${Math.max(120, availableHeight / scale)}px`;
+
+    const bounds = panel.getBoundingClientRect();
+
+    let left;
+    let top;
+
+    if (belowLauncher) {
+        left = anchor.left;
+        top = anchor.bottom + gap;
+    } else {
+        const sidebarBounds = sidebar.getBoundingClientRect();
+        left = sidebarBounds.right + gap;
+        top = anchor.bottom - bounds.height;
+    }
+
+    left = Math.max(gap, Math.min(
+        left, viewportWidth - bounds.width - gap
+    ));
+
+    top = Math.max(gap, Math.min(
+        top, viewportHeight - bounds.height - gap
+    ));
+
+    panel.style.setProperty("left", `${left / scale}px`, "important");
+    panel.style.setProperty("top", `${top / scale}px`, "important");
+}
 
 const UI_TARGETS = new Set([
     "header-search",
@@ -105,6 +164,11 @@ function getTarget(response) {
 
 
 export function closeQuickAssistant() {
+    window.removeEventListener("resize", positionQuickAssistant);
+    window.removeEventListener("scroll", positionQuickAssistant, true);
+
+    positionObserver?.disconnect();
+    positionObserver = null;
     panel?.remove();
     panel = null;
 
@@ -375,8 +439,25 @@ export function toggleQuickAssistant() {
 
     document.body.append(panel);
 
+    positionQuickAssistant();
+
+    window.addEventListener("resize", positionQuickAssistant);
+    window.addEventListener("scroll", positionQuickAssistant, true);
+
+    positionObserver = new MutationObserver(positionQuickAssistant);
+
+    const layout = document.querySelector(".workspace-layout");
+
+    if (layout) {
+        positionObserver.observe(layout, {
+            attributes: true,
+            attributeFilter: ["class"]
+        });
+    }
+
     document.getElementById("lessie-launcher")
         ?.setAttribute("aria-expanded", "true");
 
     input.focus();
 }
+
