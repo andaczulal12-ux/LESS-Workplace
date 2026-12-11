@@ -1,104 +1,356 @@
+import {
+    updateProfile,
+    changePassword,
+    uploadProfilePhoto,
+    getProfilePhoto
+} from "./profile-service.js";
 
-function getInitials(name) {
-    return String(name || "Guest")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part.charAt(0).toUpperCase())
-        .join("");
-}
-
-
-function createProfileField(label, value) {
-    const field = document.createElement("div");
-
-    field.className = "profile-field";
-
-    const fieldLabel = document.createElement("span");
-    fieldLabel.className = "profile-field-label";
-    fieldLabel.textContent = label;
-
-    const fieldValue = document.createElement("strong");
-    fieldValue.className = "profile-field-value";
-    fieldValue.textContent = value ?? "Not available";
-
-    field.append(fieldLabel, fieldValue);
-
-    return field;
-}
+import { logout } from "./auth.js";
 
 
 export function renderProfile(container, user) {
-    const panel = document.createElement("section");
 
-    panel.className = "glass-card profile-panel";
+    const page = document.createElement("section");
 
-    panel.innerHTML = `
-        <div class="profile-section-heading">
-            <h2>My profile</h2>
+    page.className = "editable-profile";
 
-            <p>Manage your personal workspace.</p>
+    page.innerHTML = `
+        <div class="welcome-eyebrow">
+            PERSONAL WORKSPACE
         </div>
 
-        <div class="profile-identity">
+        <h1>Personal profile</h1>
 
-            <div class="profile-large-avatar"></div>
+        <p>Manage your personal information and account security.</p>
 
-            <div class="profile-identity-info">
+        <article class="glass-card profile-edit-card">
 
-                <h3 class="profile-name"></h3>
+            <h2>Personal information</h2>
 
-                <p class="profile-position"></p>
+            <div class="profile-photo-row">
 
-                <span class="profile-role"></span>
+                <div class="profile-edit-avatar"></div>
+
+                <div>
+                    <h3 class="profile-display-name"></h3>
+                    <p class="profile-display-position"></p>
+
+                    <label id="guide-profile-photo" class="profile-photo-button">
+                        Change photo
+
+                        <input
+                            id="profile-photo-input"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            hidden
+                        >
+                    </label>
+
+                    <small>JPG, PNG, WebP - Max. 5 MB</small>
+                </div>
 
             </div>
 
-        </div>
+            <form id="profile-edit-form">
 
-        <div class="profile-divider"></div>
+                <div class="profile-fields">
 
-        <div class="profile-fields"></div>
+                    <label>
+                        Full name
+                        <input id="profile-name" required maxlength="100">
+                    </label>
+
+                    <label>
+                        Email address
+                        <input id="profile-email" readonly>
+                    </label>
+
+                    <label>
+                        Department
+                        <input id="profile-department" readonly>
+                    </label>
+
+                    <label>
+                        Position
+                        <input id="profile-position" readonly>
+                    </label>
+
+                    <label>
+                        Account role
+                        <input id="profile-role" readonly>
+                    </label>
+
+                    <label>
+                        Employee ID
+                        <input id="profile-id" readonly>
+                    </label>
+
+                </div>
+
+                <p id="profile-feedback" role="status"></p>
+
+                <button class="profile-save-button" type="submit">
+                    Save changes
+                </button>
+
+            </form>
+
+        </article>
+
+        <article class="glass-card profile-edit-card">
+
+            <h2>Change password</h2>
+
+            <p>Keep your account secure.</p>
+
+            <form id="profile-password-form">
+
+                <div class="profile-fields">
+
+                    <label>
+                        Current password
+                        <input
+                            id="current-password"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                            maxlength="128"
+                        >
+                    </label>
+
+                    <label>
+                        New password
+                        <input
+                            id="new-password"
+                            type="password"
+                            autocomplete="new-password"
+                            required
+                            minlength="12"
+                            maxlength="128"
+                        >
+                    </label>
+
+                    <label>
+                        Confirm new password
+                        <input
+                            id="confirm-password"
+                            type="password"
+                            autocomplete="new-password"
+                            required
+                            minlength="12"
+                            maxlength="128"
+                        >
+                    </label>
+
+                </div>
+
+                <small>
+                    Use at least 12 characters.
+                    Changing your password ends all existing sessions.
+                </small>
+
+                <p id="password-feedback" role="status"></p>
+
+                <button class="profile-save-button" type="submit">
+                    Update password
+                </button>
+
+            </form>
+
+        </article>
     `;
 
-    panel.querySelector(
-        ".profile-large-avatar"
-    ).textContent = getInitials(user.full_name);
+    container.append(page);
 
-    panel.querySelector(
-        ".profile-name"
-    ).textContent = user.full_name;
+    const find = selector => page.querySelector(selector);
 
-    panel.querySelector(
-        ".profile-position"
-    ).textContent = user.position;
+    const avatar = find(".profile-edit-avatar");
 
-    panel.querySelector(
-        ".profile-role"
-    ).textContent = user.role;
+    function showInitials() {
+        avatar.textContent = user.full_name
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word[0])
+            .join("")
+            .toUpperCase();
+    }
 
-    const fields = panel.querySelector(
-        ".profile-fields"
+    function feedback(selector, message, error = false) {
+        const element = find(selector);
+
+        element.textContent = message;
+
+        element.className = error
+            ? "profile-error"
+            : "profile-success";
+    }
+
+    async function loadPhoto() {
+
+        try {
+            const blob = await getProfilePhoto(user.id);
+
+            if (!page.isConnected) return;
+
+            const url = URL.createObjectURL(blob);
+            const image = document.createElement("img");
+
+            image.alt = "Profile photo";
+
+            image.onload = () => URL.revokeObjectURL(url);
+
+            image.onerror = () => {
+                URL.revokeObjectURL(url);
+                showInitials();
+            };
+
+            image.src = url;
+
+            avatar.replaceChildren(image);
+
+        } catch {
+            showInitials();
+        }
+    }
+
+    showInitials();
+
+    find(".profile-display-name").textContent = user.full_name;
+
+    find(".profile-display-position").textContent = user.position;
+
+    find("#profile-name").value = user.full_name;
+    find("#profile-email").value = user.email;
+    find("#profile-department").value = user.department;
+    find("#profile-position").value = user.position;
+    find("#profile-role").value = user.role;
+    find("#profile-id").value = user.id;
+
+    if (user.profile_image) {
+        loadPhoto();
+    }
+
+    find("#profile-edit-form").addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            const button = event.submitter;
+
+            button.disabled = true;
+
+            try {
+
+                await updateProfile(
+                    find("#profile-name").value
+                );
+
+                window.location.reload();
+
+            } catch (error) {
+
+                feedback(
+                    "#profile-feedback",
+                    error.message || "Unable to update profile.",
+                    true
+                );
+
+            } finally {
+
+                button.disabled = false;
+            }
+        }
     );
 
-    const employeeId = user.id != null
-        ? String(user.id).padStart(3, "0")
-        : "Not available";
+    find("#profile-photo-input").addEventListener(
+        "change",
+        async event => {
 
-    const profileData = [
-        ["Full name", user.full_name],
-        ["Email address", user.email],
-        ["Department", user.department],
-        ["Position", user.position],
-        ["Account role", user.role],
-        ["Employee ID", employeeId]
-    ];
+            const input = event.target;
+            const file = input.files[0];
 
-    profileData.forEach(([label, value]) => {
-        fields.append(
-            createProfileField(label, value)
-        );
-    });
+            if (!file) return;
 
-    container.append(panel);
+            if (file.size > 5 * 1024 * 1024) {
+
+                feedback(
+                    "#profile-feedback",
+                    "Image must not exceed 5 MB.",
+                    true
+                );
+
+                input.value = "";
+                return;
+            }
+
+            input.disabled = true;
+
+            try {
+
+                await uploadProfilePhoto(file);
+
+                window.location.reload();
+
+            } catch (error) {
+
+                feedback(
+                    "#profile-feedback",
+                    error.message || "Photo upload failed.",
+                    true
+                );
+
+            } finally {
+
+                input.disabled = false;
+                input.value = "";
+            }
+        }
+    );
+
+    find("#profile-password-form").addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            const current = find("#current-password").value;
+            const password = find("#new-password").value;
+            const confirmation = find("#confirm-password").value;
+
+            if (password !== confirmation) {
+
+                feedback(
+                    "#password-feedback",
+                    "Passwords do not match.",
+                    true
+                );
+
+                return;
+            }
+
+            const button = event.submitter;
+
+            button.disabled = true;
+
+            try {
+
+                await changePassword(current, password);
+
+                logout();
+
+            } catch (error) {
+
+                feedback(
+                    "#password-feedback",
+                    error.message || "Password update failed.",
+                    true
+                );
+
+            } finally {
+
+                button.disabled = false;
+            }
+        }
+    );
 }

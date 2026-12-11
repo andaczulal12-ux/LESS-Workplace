@@ -1,4 +1,4 @@
-﻿const LESSIE_ASSET = new URL(
+const LESSIE_ASSET = new URL(
     "../assets/lessie/lessie.svg",
     import.meta.url
 ).href;
@@ -15,21 +15,36 @@ const ALLOWED_TARGETS = new Set([
     "nav-profile",
     "nav-assistant",
     "nav-hr",
-    "nav-admin"
+    "nav-admin",
+    "header-search",
+    "header-notifications",
+    "header-profile",
+    "guide-clock-in",
+    "guide-clock-out",
+    "guide-start-break",
+    "guide-end-break",
+    "current-password",
+    "profile-name",
+    "guide-profile-photo",
+    "guide-dark-mode",
+    "guide-light-mode",
+    "guide-logout",
+    "guide-new-chat",
+    "guide-send-message",
+    "guide-attach-file",
+    "guide-upload-document"
 ]);
 
-let isFlying = false;
+let activeFlight = null;
+let pendingTarget = null;
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
 
 export function initializeLessie() {
-    const launcher = document.getElementById(
-        "lessie-launcher"
-    );
-
-    if (!launcher) return;
-
-    const icon = launcher.querySelector(
-        ".lessie-icon"
-    );
+    const launcher = document.getElementById("lessie-launcher");
+    const icon = launcher?.querySelector(".lessie-icon");
 
     if (!icon) return;
 
@@ -41,32 +56,59 @@ export function initializeLessie() {
 
     icon.replaceChildren(fairy);
 
-    launcher.setAttribute(
-        "aria-label",
-        "Ask Lessie AI"
-    );
-
+    launcher.setAttribute("aria-label", "Ask Lessie AI");
     launcher.title = "Ask Lessie";
 }
 
-function wait(milliseconds) {
-    return new Promise(resolve => {
-        setTimeout(resolve, milliseconds);
-    });
+function isVisible(element) {
+    return Boolean(
+        element &&
+        element.isConnected &&
+        element.getClientRects().length &&
+        !element.closest("[hidden]") &&
+        getComputedStyle(element).visibility !== "hidden"
+    );
+}
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
 }
 
 function getPosition(element, width, height) {
     const rect = element.getBoundingClientRect();
 
     return {
-        x: Math.max(0, Math.min(
-            window.innerWidth - width,
-            rect.left + rect.width / 2 - width / 2
-        )),
-        y: Math.max(0, Math.min(
-            window.innerHeight - height,
-            rect.top + rect.height / 2 - height / 2
-        ))
+        x: clamp(
+            rect.left + rect.width / 2 - width / 2,
+            0,
+            window.innerWidth - width
+        ),
+        y: clamp(
+            rect.top + rect.height / 2 - height / 2,
+            0,
+            window.innerHeight - height
+        )
+    };
+}
+
+function getDestination(target, width, height) {
+    const rect = target.getBoundingClientRect();
+
+    let x = rect.right + 8;
+    let y = rect.top + rect.height / 2 - height / 2;
+
+    if (x + width > window.innerWidth) {
+        x = rect.left - width - 8;
+    }
+
+    if (x < 0) {
+        x = rect.left + rect.width / 2 - width / 2;
+        y = rect.bottom + 8;
+    }
+
+    return {
+        x: clamp(x, 0, window.innerWidth - width),
+        y: clamp(y, 0, window.innerHeight - height)
     };
 }
 
@@ -78,7 +120,10 @@ function createFlyingFairy() {
 
     const image = document.createElement("img");
 
-    image.src = LESSIE_ASSET;
+    image.src = new URL(
+        "../assets/lessie/lessie-flying.svg",
+        import.meta.url
+    ).href;
     image.alt = "";
     image.draggable = false;
 
@@ -101,18 +146,21 @@ async function animateFlight(
     duration
 ) {
     const middle = {
-        x: Math.max(0, Math.min(
-            window.innerWidth - fairy.offsetWidth,
-            (start.x + destination.x) / 2 + 70
-        )),
-        y: Math.max(0,
-            (start.y + destination.y) / 2 - 35
+        x: clamp(
+            (start.x + destination.x) / 2 + 35,
+            0,
+            window.innerWidth - fairy.offsetWidth
+        ),
+        y: clamp(
+            (start.y + destination.y) / 2 - 25,
+            0,
+            window.innerHeight - fairy.offsetHeight
         )
     };
 
     const animation = fairy.animate([
         { transform: transform(start) },
-        { transform: transform(middle, 14) },
+        { transform: transform(middle, 8) },
         { transform: transform(destination) }
     ], {
         duration,
@@ -120,36 +168,25 @@ async function animateFlight(
         fill: "forwards"
     });
 
-    await animation.finished;
-
-    fairy.style.transform = transform(destination);
-
-    animation.cancel();
+    try {
+        await animation.finished;
+        fairy.style.transform = transform(destination);
+    } finally {
+        animation.cancel();
+    }
 }
 
-export async function flyLessieTo(targetId) {
-    if (isFlying) return false;
-
+async function performFlight(targetId) {
     if (!ALLOWED_TARGETS.has(targetId)) {
         return false;
     }
 
-    const launcher = document.getElementById(
-        "lessie-launcher"
-    );
-
+    const launcher = document.getElementById("lessie-launcher");
     const target = document.getElementById(targetId);
 
-    if (
-        !launcher ||
-        !target ||
-        !launcher.getClientRects().length ||
-        !target.getClientRects().length
-    ) {
+    if (!isVisible(launcher) || !isVisible(target)) {
         return false;
     }
-
-    isFlying = true;
 
     let fairy = null;
 
@@ -157,6 +194,16 @@ export async function flyLessieTo(targetId) {
         const reducedMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)"
         ).matches;
+
+        target.scrollIntoView({
+            behavior: reducedMotion ? "instant" : "smooth",
+            block: "nearest",
+            inline: "nearest"
+        });
+
+        await wait(reducedMotion ? 0 : 350);
+
+        if (!isVisible(target)) return false;
 
         if (reducedMotion) {
             target.classList.add("lessie-target");
@@ -175,36 +222,29 @@ export async function flyLessieTo(targetId) {
             height
         );
 
-        const targetRect = target.getBoundingClientRect();
-
-        const destination = {
-            x: Math.max(0, Math.min(
-                window.innerWidth - width,
-                targetRect.right + 8
-            )),
-            y: Math.max(0, Math.min(
-                window.innerHeight - height,
-                targetRect.top +
-                targetRect.height / 2 -
-                height / 2
-            ))
-        };
+        const destination = getDestination(
+            target,
+            width,
+            height
+        );
 
         fairy.style.transform = transform(start);
-
         launcher.classList.add("lessie-away");
 
         await animateFlight(
             fairy,
             start,
             destination,
-            1300
+            1000
         );
 
-        if (!target.isConnected) return false;
+        if (!isVisible(target)) return false;
+
+        const flip = destination.x >
+            target.getBoundingClientRect().right ? -1 : 1;
 
         fairy.style.transform = transform(
-            destination, 0, -1
+            destination, 0, flip
         );
 
         target.classList.add("lessie-target");
@@ -213,7 +253,7 @@ export async function flyLessieTo(targetId) {
 
         target.classList.remove("lessie-target");
 
-        if (launcher.getClientRects().length) {
+        if (isVisible(launcher)) {
             const returnPosition = getPosition(
                 launcher,
                 width,
@@ -224,7 +264,7 @@ export async function flyLessieTo(targetId) {
                 fairy,
                 destination,
                 returnPosition,
-                1000
+                800
             );
         }
 
@@ -232,11 +272,33 @@ export async function flyLessieTo(targetId) {
 
     } finally {
         fairy?.remove();
-
         launcher.classList.remove("lessie-away");
-
         target.classList.remove("lessie-target");
+    }
+}
 
-        isFlying = false;
+export async function flyLessieTo(targetId) {
+    if (!ALLOWED_TARGETS.has(targetId)) {
+        return false;
+    }
+
+    if (activeFlight) {
+        pendingTarget = targetId;
+        return false;
+    }
+
+    activeFlight = performFlight(targetId);
+
+    try {
+        return await activeFlight;
+    } finally {
+        activeFlight = null;
+
+        const nextTarget = pendingTarget;
+        pendingTarget = null;
+
+        if (nextTarget) {
+            void flyLessieTo(nextTarget).catch(console.warn);
+        }
     }
 }

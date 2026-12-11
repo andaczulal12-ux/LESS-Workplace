@@ -35,7 +35,7 @@ def resolve_document_path(stored_filename: str):
     try:
 
         storage_path = (
-            documents.DOCUMENT_STORAGE_PATH.resolve()
+            documents.get_document_storage().resolve()
         )
 
         candidate = storage_path / stored_filename

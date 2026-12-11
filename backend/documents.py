@@ -1,13 +1,15 @@
+from backend.demo_context import workspace_storage, get_workspace
+from backend.storage_config import STORAGE_ROOT
 from pathlib import Path
 
 from backend.database import get_connection
 
 
-DOCUMENT_STORAGE_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "storage"
-    / "documents"
-)
+DOCUMENT_STORAGE_PATH = STORAGE_ROOT / "documents"
+
+
+def get_document_storage():
+    return workspace_storage(STORAGE_ROOT) / "documents" if get_workspace() is not None else DOCUMENT_STORAGE_PATH
 
 
 MAX_DOCUMENT_SIZE = 10 * 1024 * 1024

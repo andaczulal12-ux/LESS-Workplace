@@ -28,6 +28,9 @@ class RequestSizeLimitMiddleware:
 
             return MESSAGE_REQUEST_LIMIT
 
+        if path == "/profile/photo":
+            return 6 * MIB
+
         return DEFAULT_REQUEST_LIMIT
 
     async def reject_request(

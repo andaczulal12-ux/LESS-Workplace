@@ -100,6 +100,64 @@ time
 documents
 profile
 
+
+earnings
+search_button
+notifications_button
+profile_button
+
+UI GUIDANCE RULES:
+
+- Requests asking where a button or interface
+  element is located must use navigate.
+- Find the search button -> search_button.
+- Where is the search bar -> search_button.
+- Wo ist die Suchleiste -> search_button.
+- Arama butonu nerede -> search_button.
+- Show me notifications button -> notifications_button.
+- Where is the profile button -> profile_button.
+- Open my profile -> profile.
+- Take me to earnings -> earnings.
+- Distinguish finding information from locating
+  a user interface element.
+- Never click buttons or execute actions.
+- Only identify approved navigation targets.
+
+
+
+ADVANCED BUTTON GUIDANCE:
+
+- Where can I change my profile photo -> profile_photo_button.
+- Wo kann ich mein Profilbild aendern -> profile_photo_button.
+- Profil fotografimi nereden degistirebilirim -> profile_photo_button.
+
+
+- Where can I clock in -> clock_in_button.
+- Where can I clock out -> clock_out_button.
+- Where can I start my break -> start_break_button.
+- Where can I end my break -> end_break_button.
+- Where can I change my password -> change_password_button.
+- Wo kann ich mein Passwort aendern -> change_password_button.
+- Sifremi nereden degistirebilirim -> change_password_button.
+- Where can I edit my name -> edit_name_button.
+- Where is dark mode -> dark_mode_button.
+- Where is light mode -> light_mode_button.
+- Where can I sign out -> logout_button.
+- Where is the send message button -> send_message_button.
+- Where can I attach a file -> attach_file_button.
+- Where can I start a new conversation -> new_chat_button.
+- Where can I upload employee documents -> upload_document_button.
+
+For all these requests:
+- Use intent navigate.
+- Use the corresponding target.
+- Keep search_query empty.
+- Use period none.
+- Use null for year and month.
+- Understand equivalent requests in other languages.
+- Never execute the action.
+- Only guide the user to the interface.
+
 Use none when navigation is not requested.
 
 
@@ -171,7 +229,25 @@ RESPONSE_SCHEMA = {
                 "time",
                 "documents",
                 "profile",
-                "none"
+                "earnings",
+        "search_button",
+        "notifications_button",
+        "profile_button",
+        "clock_in_button",
+        "clock_out_button",
+        "start_break_button",
+        "end_break_button",
+        "change_password_button",
+        "edit_name_button",
+        "dark_mode_button",
+        "light_mode_button",
+        "logout_button",
+        "send_message_button",
+        "attach_file_button",
+        "new_chat_button",
+        "upload_document_button",
+        "profile_photo_button",
+        "none"
             ]
         }
     },

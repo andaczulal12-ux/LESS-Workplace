@@ -1,9 +1,27 @@
-﻿import { askAssistant } from "./assistant-service.js";
+import { isGuideTarget, guideToTarget } from "./navigation-engine.js";
+import { askWithTimeout } from "./assistant-utils.js";
 import { flyLessieTo } from "./lessie.js";
 import { navigateTo } from "./navigation.js";
 
 let panel = null;
-let busy = false;
+
+const UI_TARGETS = new Set([
+    "header-search",
+    "header-notifications",
+    "header-profile"
+]);
+
+const ALLOWED_PAGES = new Set([
+    "dashboard",
+    "people",
+    "organization",
+    "messages",
+    "inbox",
+    "time",
+    "earnings",
+    "documents",
+    "profile"
+]);
 
 function addMessage(container, text, role) {
     const message = document.createElement("div");
@@ -13,6 +31,23 @@ function addMessage(container, text, role) {
 
     container.append(message);
     container.scrollTop = container.scrollHeight;
+
+    return message;
+}
+
+
+async function handleAdvancedGuidance(response) {
+    if (response.intent !== "navigate") {
+        return null;
+    }
+
+    const id = response.result?.target_id;
+
+    if (!isGuideTarget(id)) {
+        return null;
+    }
+
+    return await guideToTarget(id);
 }
 
 function getTarget(response) {
@@ -24,17 +59,25 @@ function getTarget(response) {
     };
 
     if (response.intent !== "navigate") {
-        return targets[response.intent] || null;
+        const page = targets[response.intent];
+
+        return page
+            ? { page, id: `nav-${page}`, element: false }
+            : null;
     }
 
-    const allowed = [
-        "dashboard", "people", "organization",
-        "messages", "inbox", "time",
-        "earnings", "documents", "profile"
-    ];
+    const id = response.result?.target_id;
+
+    if (UI_TARGETS.has(id)) {
+        return {
+            id,
+            page: null,
+            element: true
+        };
+    }
 
     const candidates = [
-        response.result?.target_id,
+        id,
         response.result?.target,
         response.result?.page,
         response.result?.path
@@ -43,23 +86,27 @@ function getTarget(response) {
     for (const candidate of candidates) {
         if (typeof candidate !== "string") continue;
 
-        const name = candidate
+        const page = candidate
             .replace(/^nav-/, "")
             .replace(/^[/#]+/, "");
 
-        if (allowed.includes(name)) {
-            return name;
+        if (ALLOWED_PAGES.has(page)) {
+            return {
+                page,
+                id: `nav-${page}`,
+                element: false
+            };
         }
     }
 
     return null;
 }
 
+
+
 export function closeQuickAssistant() {
-    if (panel) {
-        panel.remove();
-        panel = null;
-    }
+    panel?.remove();
+    panel = null;
 
     document.getElementById("lessie-launcher")
         ?.setAttribute("aria-expanded", "false");
@@ -74,7 +121,6 @@ export function toggleQuickAssistant() {
     panel = document.createElement("section");
 
     panel.className = "quick-assistant-panel";
-
     panel.setAttribute("role", "region");
     panel.setAttribute("aria-label", "Ask Lessie");
 
@@ -128,8 +174,9 @@ export function toggleQuickAssistant() {
     );
 
     const input = form.querySelector("input");
-
     const submit = form.querySelector("button");
+
+    let busy = false;
 
     addMessage(
         chat,
@@ -170,16 +217,14 @@ export function toggleQuickAssistant() {
 
         input.value = "";
 
-        addMessage(
+        const loading = addMessage(
             chat,
             "Thinking...",
             "assistant"
         );
 
-        const loading = chat.lastElementChild;
-
         try {
-            const response = await askAssistant(text);
+            const response = await askWithTimeout(text);
 
             if (!currentPanel.isConnected) return;
 
@@ -191,29 +236,115 @@ export function toggleQuickAssistant() {
                 "assistant"
             );
 
-            const target = getTarget(response);
+
+            const guideId = response.result?.target_id;
 
             if (
-                target &&
-                document.getElementById(`nav-${target}`)
+                response.intent === "navigate" &&
+                isGuideTarget(guideId)
             ) {
-                const button =
-                    document.createElement("button");
+                const guidance = await handleAdvancedGuidance(response);
 
-                button.type = "button";
-                button.className = "quick-navigation-button";
-                button.textContent = "Take me there";
+                if (!currentPanel.isConnected) return;
 
-                button.addEventListener("click", () => {
-                    closeQuickAssistant();
-                    navigateTo(target);
+                if (!guidance?.success) {
+                    addMessage(
+                        chat,
+                        guidance?.message || "Unable to locate this feature.",
+                        "assistant"
+                    );
+                }
+
+                const repeat = document.createElement("button");
+
+                repeat.type = "button";
+                repeat.className = "quick-navigation-button";
+                repeat.textContent = "Show me again";
+
+                repeat.addEventListener("click", async () => {
+                    repeat.disabled = true;
+
+                    try {
+                        const result = await guideToTarget(guideId);
+
+                        if (!result.success) {
+                            addMessage(chat, result.message, "assistant");
+                        }
+                    } catch {
+                        addMessage(chat, "Guidance unavailable.", "assistant");
+                    } finally {
+                        repeat.disabled = false;
+                    }
                 });
 
-                chat.append(button);
+                chat.append(repeat);
+                chat.scrollTop = chat.scrollHeight;
 
-                void flyLessieTo(`nav-${target}`)
-                    .catch(console.warn);
+                return;
             }
+
+            const target = getTarget(response);
+
+
+            if (!target) return;
+
+            const element = document.getElementById(
+                target.id
+            );
+
+            if (
+                !element ||
+                !element.getClientRects().length ||
+                element.closest("[hidden]")
+            ) {
+                addMessage(
+                    chat,
+                    "This feature is currently unavailable.",
+                    "assistant"
+                );
+
+                return;
+            }
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "quick-navigation-button";
+
+            button.textContent = target.element
+                ? "Show me again"
+                : "Take me there";
+
+            button.addEventListener("click", async () => {
+                if (target.element) {
+                    await flyLessieTo(target.id)
+                        .catch(console.warn);
+
+                    return;
+                }
+
+                try {
+                    const success = navigateTo(target.page);
+
+                    if (success === false) {
+                        throw new Error("Navigation denied");
+                    }
+
+                    closeQuickAssistant();
+
+                } catch (error) {
+                    addMessage(
+                        chat,
+                        "Unable to open this page.",
+                        "assistant"
+                    );
+                }
+            });
+
+            chat.append(button);
+
+            void flyLessieTo(target.id)
+                .catch(console.warn);
 
             chat.scrollTop = chat.scrollHeight;
 
@@ -222,13 +353,19 @@ export function toggleQuickAssistant() {
 
             loading.remove();
 
-            addMessage(
-                chat,
-                error.status === 503
-                    ? "AI is currently unavailable."
-                    : "Unable to complete your request.",
-                "assistant"
-            );
+            let message = "Unable to complete your request.";
+
+            if (error.message === "AI_TIMEOUT") {
+                message = "The AI took too long to respond. Please try again.";
+            } else if (error.status === 503) {
+                message = "AI is currently unavailable.";
+            } else if (error.status === 429) {
+                message = "Too many requests. Please try again later.";
+            } else if (error.status === 401) {
+                message = "Your session has expired. Please sign in again.";
+            }
+
+            addMessage(chat, message, "assistant");
 
         } finally {
             busy = false;

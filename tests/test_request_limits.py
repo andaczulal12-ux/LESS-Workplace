@@ -1,4 +1,13 @@
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
+
+
+def run_async_test(coroutine):
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        return executor.submit(
+            asyncio.run, coroutine
+        ).result()
+
 
 import pytest
 
@@ -128,7 +137,7 @@ async def simulate_request(headers, chunks):
 
 def test_oversized_request_without_content_length():
 
-    messages, app_called, _ = asyncio.run(
+    messages, app_called, _ = run_async_test(
         simulate_request(
             [],
             [
@@ -153,7 +162,7 @@ def test_oversized_request_without_content_length():
 
 def test_valid_chunked_request():
 
-    messages, app_called, body = asyncio.run(
+    messages, app_called, body = run_async_test(
         simulate_request(
             [],
             [
@@ -191,7 +200,7 @@ def test_valid_chunked_request():
 )
 def test_invalid_content_length(headers):
 
-    messages, app_called, _ = asyncio.run(
+    messages, app_called, _ = run_async_test(
         simulate_request(
             headers,
             []
@@ -205,7 +214,7 @@ def test_invalid_content_length(headers):
 
 def test_exact_request_size_boundary():
 
-    messages, app_called, body = asyncio.run(
+    messages, app_called, body = run_async_test(
         simulate_request(
             [],
             [

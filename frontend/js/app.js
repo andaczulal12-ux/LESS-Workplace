@@ -1,4 +1,4 @@
-﻿import { toggleQuickAssistant, closeQuickAssistant } from "./quick-assistant.js";
+import { toggleQuickAssistant, closeQuickAssistant } from "./quick-assistant.js";
 import { initializeLessie } from "./lessie.js";
 import { renderDocuments } from "./documents.js";
 import { renderAssistant } from "./assistant.js";
@@ -25,7 +25,7 @@ import {
     initializeTheme,
     getTheme,
     setTheme
-} from "./theme.js";
+} from "./theme.js?v=3";
 
 import { renderDashboard } from "./dashboard.js";
 import { renderProfile } from "./profile.js";
@@ -127,7 +127,7 @@ function renderSettings(content) {
 
             <div class="theme-options">
 
-                <button
+                <button id="guide-light-mode"
                     type="button"
                     class="theme-option"
                     data-theme-choice="light"
@@ -144,7 +144,7 @@ function renderSettings(content) {
                     <span>Light Mode</span>
                 </button>
 
-                <button
+                <button id="guide-dark-mode"
                     type="button"
                     class="theme-option"
                     data-theme-choice="dark"
@@ -171,7 +171,7 @@ function renderSettings(content) {
 
             <p>Sign out of your LESS account.</p>
 
-            <button
+            <button id="guide-logout"
                 type="button"
                 class="less-logout-button"
             >
@@ -521,20 +521,3 @@ async function initializeApplication() {
 
 
 initializeApplication();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

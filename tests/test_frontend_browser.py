@@ -4,7 +4,7 @@ import pytest
 from playwright.sync_api import expect
 
 
-BASE_URL = "http://127.0.0.1:8000/app/"
+BASE_URL = "http://127.0.0.1:8002/app/"
 PASSWORD = "LessDemo2026!"
 
 
@@ -79,7 +79,7 @@ def test_admin_page(page):
 
     expect(
         page.locator(".admin-page h1")
-    ).to_have_text("Administration", timeout=10000)
+    ).to_have_text("User management", timeout=10000)
 
 
 def test_documents_load(page):

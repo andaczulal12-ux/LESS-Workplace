@@ -504,3 +504,124 @@
         transform: none;
     }
 }
+
+/* Final Organization Layout */
+
+.organization-panel {
+    container-type: inline-size;
+    overflow: hidden;
+}
+
+.organization-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
+.organization-tree {
+    box-sizing: border-box;
+    padding: 10px 6px;
+}
+
+.organization-node {
+    padding: 0 7px;
+}
+
+.organization-card {
+    box-sizing: border-box;
+    width: 155px;
+    min-height: 150px;
+    padding: 16px 10px;
+}
+
+.organization-card[data-level="0"] {
+    width: 185px;
+}
+
+.organization-name {
+    font-size: 16px;
+}
+
+.organization-position {
+    font-size: 11px;
+}
+
+.organization-avatar {
+    width: 46px;
+    height: 46px;
+}
+
+.organization-children {
+    padding-top: 40px;
+}
+
+@container (min-width: 1000px) {
+
+    .organization-card {
+        width: 190px;
+    }
+
+    .organization-card[data-level="0"] {
+        width: 220px;
+    }
+
+    .organization-node {
+        padding: 0 12px;
+    }
+}
+
+@container (max-width: 750px) {
+
+    .organization-card {
+        width: 132px;
+        min-height: 145px;
+        padding: 12px 8px;
+    }
+
+    .organization-card[data-level="0"] {
+        width: 165px;
+    }
+
+    .organization-node {
+        padding: 0 4px;
+    }
+
+    .organization-name {
+        font-size: 14px;
+    }
+
+    .organization-avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .organization-card-footer {
+        margin-top: 10px;
+        padding-top: 8px;
+    }
+}
+
+/* Pure Black Organization Theme */
+
+[data-theme="dark"] .organization-card {
+    background: linear-gradient(
+        145deg,
+        #202020,
+        #161616
+    );
+
+    border-color: #303030;
+}
+
+[data-theme="dark"] .organization-tree {
+    --tree-line: #666666;
+}
+
+[data-theme="dark"] .organization-card[data-level="0"] {
+    border-color: #B94D76;
+}
+
+[data-theme="dark"] .organization-department {
+    background: #381D29;
+    color: #E5A0BC;
+}

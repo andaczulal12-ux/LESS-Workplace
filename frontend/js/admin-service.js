@@ -1,75 +1,66 @@
-﻿import { api } from "./api.js";
+import { api } from "./api.js";
 
-
-export async function getAdminUsers() {
-
-    const response = await api.get("/admin/users");
-
-    const users = Array.isArray(response)
-        ? response
-        : response.users;
-
-    if (!Array.isArray(users)) {
-        throw new Error("Unexpected user response.");
-    }
-
-    return users;
+export function getAdminUsers() {
+    return api.get("/admin/users");
 }
 
-
-export function filterAdminUsers(
-    users,
-    filters = {}
-) {
-
-    const search = (
-        filters.search || ""
-    ).trim().toLowerCase();
-
-    return users.filter(user => {
-
-        const searchableText = [
-            user.full_name,
-            user.email,
-            user.position,
-            user.department,
-            user.role
-        ].filter(Boolean).join(" ").toLowerCase();
-
-        const matchesSearch =
-            !search ||
-            searchableText.includes(search);
-
-        const matchesRole =
-            !filters.role ||
-            user.role === filters.role;
-
-        const matchesDepartment =
-            !filters.department ||
-            user.department === filters.department;
-
-        return (
-            matchesSearch &&
-            matchesRole &&
-            matchesDepartment
-        );
-    });
+export function getAdminOptions() {
+    return api.get("/admin/options");
 }
 
+export function createEmployee(data) {
+    return api.post("/admin/users", data);
+}
+
+export function updateEmployee(employeeId, data) {
+    return api.patch(`/admin/users/${employeeId}`, data);
+}
+
+export function filterAdminUsers(users, search = "") {
+
+    const query = search.trim().toLowerCase();
+
+    return users.filter(user => [
+
+        user.full_name,
+        user.email,
+        user.position,
+        user.role,
+        user.department
+
+    ].some(value =>
+        String(value || "").toLowerCase().includes(query)
+    ));
+}
 
 export function getAdminStatistics(users) {
 
-    const roles = new Set(
-        users.map(user => user.role).filter(Boolean)
-    );
-
-    const departments = new Set(
-        users.map(user => user.department).filter(Boolean)
-    );
-
     return {
-        totalUsers: users.length,
-        totalRoles: roles.size,
-        totalDepartments: departments.size
+        total: users.length,
+
+        employees: users.filter(
+            user => user.role === "Employee"
+        ).length,
+
+        managers: users.filter(
+            user => ["Manager", "HR Manager"].includes(user.role)
+        ).length,
+
+        departments: new Set(
+            users.map(user => user.department)
+        ).size
     };
+}
+
+export function getAssignableRoles(roles) {
+
+    return roles.filter(role =>
+        ["Employee", "Manager", "HR Manager"].includes(role.name)
+    );
+}
+
+export function canEditEmployee(employee) {
+
+    return ["Employee", "Manager", "HR Manager"]
+        .includes(employee.role);
 }

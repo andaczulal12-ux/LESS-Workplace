@@ -1,3 +1,4 @@
+import { renderAvatar } from "./avatar.js";
 
 import {
     getOrganization,
@@ -14,16 +15,6 @@ import {
 } from "./navigation.js";
 
 import { logout } from "./auth.js";
-
-
-function getInitials(name) {
-    return (name || "User")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part[0].toUpperCase())
-        .join("");
-}
 
 
 /* Employee Details */
@@ -86,11 +77,9 @@ async function showEmployeeDetails(
             </div>
         `;
 
-        dialog.querySelector(
+        renderAvatar(dialog.querySelector(
             ".employee-avatar"
-        ).textContent = getInitials(
-            employee.full_name
-        );
+        ), employee);
 
         dialog.querySelector(
             ".employee-dialog-name"
@@ -230,11 +219,9 @@ function createOrganizationNode(
         <div class="organization-card-footer"></div>
     `;
 
-    card.querySelector(
+    renderAvatar(card.querySelector(
         ".organization-avatar"
-    ).textContent = getInitials(
-        employee.full_name
-    );
+    ), employee);
 
     card.querySelector(
         ".organization-name"
@@ -427,6 +414,135 @@ export function renderOrganization(
 
     /* Statistics */
 
+    function openStatisticsDialog(label, employees, managers) {
+
+        const dialog = document.createElement("dialog");
+
+        dialog.className =
+            "employee-profile-dialog organization-stat-dialog";
+
+        dialog.innerHTML = `
+            <div class="employee-dialog-header">
+                <h2></h2>
+                <button type="button"
+                    class="employee-dialog-close"
+                    aria-label="Close">×</button>
+            </div>
+            <div class="organization-detail-list"></div>
+        `;
+
+        dialog.querySelector("h2").textContent = label;
+        dialog.setAttribute("aria-label", label);
+
+        const list = dialog.querySelector(
+            ".organization-detail-list"
+        );
+
+        function addEmployee(employee, parent) {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "organization-detail-row";
+
+            button.innerHTML = `
+                <div class="organization-avatar"></div>
+                <div class="organization-detail-info">
+                    <strong></strong>
+                    <small></small>
+                </div>
+                <span aria-hidden="true">›</span>
+            `;
+
+            renderAvatar(
+                button.querySelector(".organization-avatar"),
+                employee
+            );
+
+            button.querySelector("strong").textContent =
+                employee.full_name;
+
+            button.querySelector("small").textContent =
+                employee.position;
+
+            button.addEventListener("click", () => {
+
+                dialog.close();
+
+                showEmployeeDetails(
+                    employee.id,
+                    currentUser,
+                    page
+                );
+            });
+
+            parent.append(button);
+        }
+
+        if (label === "Departments") {
+
+            const groups = new Map();
+
+            employees.forEach(employee => {
+
+                const department = employee.department;
+
+                if (!groups.has(department)) {
+                    groups.set(department, []);
+                }
+
+                groups.get(department).push(employee);
+            });
+
+            groups.forEach((members, department) => {
+
+                const group = document.createElement("details");
+                group.className = "organization-department-group";
+
+                const heading = document.createElement("summary");
+
+                heading.textContent =
+                    `${department} (${members.length})`;
+
+                group.append(heading);
+
+                members.forEach(employee =>
+                    addEmployee(employee, group)
+                );
+
+                list.append(group);
+            });
+
+        } else {
+
+            const visible = label === "Leadership"
+                ? employees.filter(employee =>
+                    managers.has(employee.id)
+                )
+                : employees;
+
+            visible.forEach(employee =>
+                addEmployee(employee, list)
+            );
+
+            if (!visible.length) {
+                list.textContent = "No employees found.";
+            }
+        }
+
+        dialog.querySelector(
+            ".employee-dialog-close"
+        ).addEventListener("click", () => dialog.close());
+
+        dialog.addEventListener(
+            "close",
+            () => dialog.remove()
+        );
+
+        document.body.append(dialog);
+        dialog.showModal();
+    }
+
     function renderStatistics(employees) {
 
         const managers = new Set(
@@ -464,7 +580,7 @@ export function renderOrganization(
         items.forEach(([icon, label, value]) => {
 
             const card = document.createElement(
-                "article"
+                "button"
             );
 
             card.className =
@@ -488,6 +604,21 @@ export function renderOrganization(
             card.querySelector(
                 "strong"
             ).textContent = value;
+
+            card.type = "button";
+
+            card.setAttribute(
+                "aria-label",
+                `View ${label}: ${value}`
+            );
+
+            card.addEventListener("click", () => {
+                openStatisticsDialog(
+                    label,
+                    employees,
+                    managers
+                );
+            });
 
             statistics.append(card);
         });

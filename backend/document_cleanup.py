@@ -43,7 +43,7 @@ def get_registered_files(connection):
 
 def cleanup_orphan_files(dry_run=True):
 
-    storage_path = documents.DOCUMENT_STORAGE_PATH
+    storage_path = documents.get_document_storage()
 
     result = {
 

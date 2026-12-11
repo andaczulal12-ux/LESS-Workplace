@@ -1,3 +1,4 @@
+import { renderAvatar } from "./avatar.js";
 
 import {
     getEmployees,
@@ -21,19 +22,9 @@ const DEPARTMENTS = [
 ];
 
 
-function getInitials(name) {
-    return (name || "User")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part[0].toUpperCase())
-        .join("");
-}
-
-
 /* Employee Profile */
 
-async function openEmployeeProfile(employeeId) {
+async function openEmployeeProfile(employeeId, currentUser) {
     try {
         const employee = await getEmployeeProfile(
             employeeId
@@ -74,11 +65,9 @@ async function openEmployeeProfile(employeeId) {
             <div class="employee-dialog-fields"></div>
         `;
 
-        dialog.querySelector(
+        renderAvatar(dialog.querySelector(
             ".employee-avatar"
-        ).textContent = getInitials(
-            employee.full_name
-        );
+        ), employee);
 
         dialog.querySelector(
             ".employee-dialog-name"
@@ -134,6 +123,33 @@ async function openEmployeeProfile(employeeId) {
         dialog.addEventListener("close", () => {
             dialog.remove();
         });
+
+        if (employee.id !== currentUser.id) {
+
+            const actions = document.createElement("div");
+            actions.className = "employee-dialog-actions";
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "employee-dialog-message";
+
+            button.innerHTML = getIcon("messages") +
+                "<span>Send message</span>";
+
+            button.addEventListener("click", () => {
+
+                sessionStorage.setItem(
+                    "less_selected_employee",
+                    String(employee.id)
+                );
+
+                dialog.close();
+                navigateTo("messages");
+            });
+
+            actions.append(button);
+            dialog.append(actions);
+        }
 
         document.body.append(dialog);
 
@@ -208,11 +224,9 @@ function createEmployeeCard(
         </div>
     `;
 
-    card.querySelector(
+    renderAvatar(card.querySelector(
         ".employee-avatar"
-    ).textContent = getInitials(
-        employee.full_name
-    );
+    ), employee);
 
     card.querySelector(
         ".employee-name"
@@ -243,7 +257,7 @@ function createEmployeeCard(
     card.querySelector(
         ".employee-profile-button"
     ).addEventListener("click", () => {
-        openEmployeeProfile(employee.id);
+        openEmployeeProfile(employee.id, currentUser);
     });
 
     const messageButton = card.querySelector(

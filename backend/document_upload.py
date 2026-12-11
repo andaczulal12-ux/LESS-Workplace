@@ -1,3 +1,4 @@
+from backend.storage_quota import write_with_quota
 import unicodedata
 
 from pathlib import Path
@@ -102,7 +103,7 @@ def save_document_file(file):
         file.filename
     )
 
-    storage_path = documents.DOCUMENT_STORAGE_PATH
+    storage_path = documents.get_document_storage()
 
     storage_path.mkdir(
         parents=True,
@@ -143,7 +144,7 @@ def save_document_file(file):
                         "Document exceeds the 10 MiB limit."
                     )
 
-                destination.write(chunk)
+                write_with_quota(destination, chunk)
 
         if file_size == 0:
 

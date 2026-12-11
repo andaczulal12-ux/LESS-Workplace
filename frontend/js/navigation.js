@@ -16,11 +16,19 @@ const ICONS = {
     `,
 
     organization: `
-        <rect x="9" y="2" width="6" height="6" rx="1"/>
-        <rect x="2" y="16" width="6" height="6" rx="1"/>
-        <rect x="16" y="16" width="6" height="6" rx="1"/>
-        <path d="M12 8v4M5 16v-4h14v4"/>
-    `,
+    <svg class="icon"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/>
+        <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2"/>
+        <path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>
+    </svg>
+`,
 
     messages: `
         <path d="M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5Z"/>

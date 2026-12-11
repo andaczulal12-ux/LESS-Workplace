@@ -24,3 +24,33 @@ storage/
 # System files
 .DS_Store
 Thumbs.db
+*.bak
+
+# Local development files
+.vscode/
+check_ai_models.py
+test_gemini_local.py
+design-review.txt
+lessie-review.txt
+
+# Browser testing artifacts
+test-results/
+playwright-report/
+
+
+security-review.txt
+
+isolation-review.txt
+
+# Local review and diagnostic files
+*-review.txt
+gemini_manual_check.py
+test_gemini_local.py
+check_ai_models.py
+
+
+# Temporary development files
+*-review.txt
+gemini_manual_check.py
+test_gemini_local.py
+check_ai_models.py

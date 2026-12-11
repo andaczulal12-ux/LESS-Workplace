@@ -1,4 +1,5 @@
-﻿import {
+import { renderAvatar } from "./avatar.js";
+import {
     getConversations,
     getConversation,
     sendMessage,
@@ -11,16 +12,6 @@
 import { getEmployees } from "./people-service.js";
 import { getIcon, updateBadge } from "./navigation.js";
 import { logout } from "./auth.js";
-
-
-function getInitials(name) {
-    return (name || "User")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part[0].toUpperCase())
-        .join("");
-}
 
 
 function formatTime(value) {
@@ -212,7 +203,7 @@ export function renderMessages(
 
                     <h2>Chats</h2>
 
-                    <button
+                    <button id="guide-new-chat"
                         type="button"
                         class="new-chat-button"
                         title="New conversation"
@@ -279,7 +270,7 @@ export function renderMessages(
                             hidden
                         >
 
-                        <button
+                        <button id="guide-attach-file"
                             type="button"
                             class="chat-attach-button"
                             aria-label="Attach file"
@@ -296,7 +287,7 @@ export function renderMessages(
                             rows="1"
                         ></textarea>
 
-                        <button
+                        <button id="guide-send-message"
                             type="submit"
                             class="chat-send-button"
                         >
@@ -467,11 +458,9 @@ export function renderMessages(
                 <span class="chat-unread-badge" hidden></span>
             `;
 
-            button.querySelector(
+            renderAvatar(button.querySelector(
                 ".chat-avatar"
-            ).textContent = getInitials(
-                employee.full_name
-            );
+            ), employee);
 
             button.querySelector(
                 "strong"
@@ -520,11 +509,9 @@ export function renderMessages(
             </div>
         `;
 
-        chatHeader.querySelector(
+        renderAvatar(chatHeader.querySelector(
             ".chat-avatar"
-        ).textContent = getInitials(
-            activeEmployee.full_name
-        );
+        ), activeEmployee);
 
         chatHeader.querySelector(
             "h2"
@@ -931,4 +918,3 @@ export function renderMessages(
 
     initialize();
 }
-

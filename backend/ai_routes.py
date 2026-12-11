@@ -1,3 +1,4 @@
+from backend.ai_rate_limit import check_ai_rate_limit
 from fastapi import (
     APIRouter,
     Depends,
@@ -56,6 +57,7 @@ def create_ai_router(require_permission):
         ),
         current_user: dict = Depends(manage_ai)
     ):
+        check_ai_rate_limit(current_user["id"], cost=limit)
 
         if not is_ai_configured():
 
@@ -83,6 +85,7 @@ def create_ai_router(require_permission):
         email_id: int = Path(gt=0),
         current_user: dict = Depends(manage_ai)
     ):
+        check_ai_rate_limit(current_user["id"])
 
         if not is_ai_configured():
 

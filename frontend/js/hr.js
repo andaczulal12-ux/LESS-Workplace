@@ -1,4 +1,4 @@
-﻿import {
+import {
     getHREmployees,
     getHRCategories,
     uploadHRDocument
@@ -283,7 +283,7 @@ export function renderHR(content, currentUser) {
                         Clear form
                     </button>
 
-                    <button
+                    <button id="guide-upload-document"
                         type="submit"
                         class="hr-primary-button"
                         disabled

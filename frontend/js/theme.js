@@ -1,4 +1,3 @@
-
 const THEME_STORAGE_KEY = "less-theme";
 
 export function getTheme() {
@@ -25,15 +24,7 @@ export function setTheme(theme) {
 }
 
 export function initializeTheme() {
-    const savedTheme = localStorage.getItem(
-        THEME_STORAGE_KEY
-    );
-
-    const theme = savedTheme === "dark"
-        ? "dark"
-        : "light";
-
-    setTheme(theme);
+    setTheme("light");
 }
 
 export function toggleTheme() {

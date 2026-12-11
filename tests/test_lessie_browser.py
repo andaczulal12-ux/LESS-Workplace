@@ -1,7 +1,7 @@
-﻿import pytest
+import pytest
 from playwright.sync_api import expect
 
-BASE_URL = "http://127.0.0.1:8000/app/"
+BASE_URL = "http://127.0.0.1:8002/app/"
 PASSWORD = "LessDemo2026!"
 
 

@@ -1,3 +1,6 @@
+from backend.storage_quota import write_with_quota
+from backend.demo_context import workspace_storage, get_workspace
+from backend.storage_config import STORAGE_ROOT
 from pathlib import Path
 from uuid import uuid4
 from zipfile import BadZipFile
@@ -9,11 +12,11 @@ from backend.database import get_connection
 from backend.file_validation import validate_file_content
 
 
-STORAGE_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "storage"
-    / "attachments"
-)
+STORAGE_PATH = STORAGE_ROOT / "attachments"
+
+
+def get_attachment_storage():
+    return workspace_storage(STORAGE_ROOT) / "attachments" if get_workspace() is not None else STORAGE_PATH
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
 
@@ -36,7 +39,7 @@ ALLOWED_EXTENSIONS = set(CONTENT_TYPES)
 
 def init_attachments():
 
-    STORAGE_PATH.mkdir(
+    get_attachment_storage().mkdir(
         parents=True,
         exist_ok=True
     )
@@ -112,12 +115,12 @@ def save_uploaded_file(file: UploadFile):
 
         stored_filename = uuid4().hex + extension
 
-        STORAGE_PATH.mkdir(
+        get_attachment_storage().mkdir(
             parents=True,
             exist_ok=True
         )
 
-        file_path = STORAGE_PATH / stored_filename
+        file_path = get_attachment_storage() / stored_filename
 
         file_size = 0
 
@@ -139,7 +142,7 @@ def save_uploaded_file(file: UploadFile):
                         "File exceeds the 10 MB limit."
                     )
 
-                destination.write(chunk)
+                write_with_quota(destination, chunk)
 
         if file_size == 0:
             raise ValueError("File cannot be empty.")
@@ -284,7 +287,7 @@ def create_attachment_message(
             if uploaded_file is not None:
 
                 file_path = (
-                    STORAGE_PATH
+                    get_attachment_storage()
                     / uploaded_file["stored_filename"]
                 )
 
@@ -348,7 +351,7 @@ def get_attachment_for_download(
         if attachment is None:
             raise LookupError("Attachment not found.")
 
-        storage_root = STORAGE_PATH.resolve()
+        storage_root = get_attachment_storage().resolve()
 
         file_path = (
             storage_root

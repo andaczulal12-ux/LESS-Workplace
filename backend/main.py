@@ -1,3 +1,20 @@
+import asyncio
+from contextlib import suppress
+from backend.demo_scheduler import run_cleanup_scheduler
+
+from fastapi import Request
+from backend.login_rate_limit import check_login_rate_limit
+
+from backend.demo_security import is_demo_mode
+from backend.demo_workspace import create_workspace, TEMPLATE_ROOT
+from backend.demo_context import set_workspace, reset_workspace
+
+from backend.demo_middleware import DemoWorkspaceMiddleware
+from backend.admin_routes import create_admin_router
+from backend.session_migration import migrate_token_version
+from backend.profile_photo_routes import create_profile_photo_router
+from backend.password_routes import create_password_router
+from backend.profile_routes import create_profile_router
 from contextlib import asynccontextmanager
 
 import jwt
@@ -80,6 +97,7 @@ from backend.assistant_routes import create_assistant_router
 async def lifespan(app: FastAPI):
 
     init_database()
+    migrate_token_version()
 
     init_organization()
 
@@ -99,7 +117,21 @@ async def lifespan(app: FastAPI):
 
     init_ai_overrides()
 
-    yield
+    cleanup_task = None
+
+    if is_demo_mode():
+        cleanup_task = asyncio.create_task(
+            run_cleanup_scheduler()
+        )
+
+    try:
+        yield
+    finally:
+        if cleanup_task is not None:
+            cleanup_task.cancel()
+
+            with suppress(asyncio.CancelledError):
+                await cleanup_task
 
 
 app = FastAPI(
@@ -174,6 +206,7 @@ def get_current_user(
                 users.email,
                 users.position,
                 users.profile_image,
+                users.token_version,
                 roles.name AS role,
                 departments.name AS department
 
@@ -190,11 +223,12 @@ def get_current_user(
             (user_id,)
         ).fetchone()
 
-        if user is None:
-
+        if user is None or user["token_version"] != payload["ver"]:
             raise unauthorized
 
-        return dict(user)
+        result = dict(user)
+        result.pop("token_version", None)
+        return result
 
     finally:
 
@@ -259,20 +293,33 @@ def home():
 
 
 @app.post("/auth/login")
-def login(data: LoginRequest):
+def login(data: LoginRequest, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    check_login_rate_limit(client_ip)
 
-    connection = get_connection()
+    if is_demo_mode():
+        from backend.demo_workspace import TEMPLATE_ROOT
+
+        if not (TEMPLATE_ROOT / "less.db").is_file():
+            raise HTTPException(
+                status_code=503,
+                detail="Demo template is not available."
+            )
+
+        template_token = set_workspace(TEMPLATE_ROOT)
+
+        try:
+            connection = get_connection()
+        finally:
+            reset_workspace(template_token)
+    else:
+        connection = get_connection()
 
     try:
-
         user = connection.execute(
             """
-            SELECT
-                id,
-                password_hash
-
+            SELECT id, password_hash, token_version
             FROM users
-
             WHERE email = ?
             """,
             (data.email.strip().lower(),)
@@ -282,31 +329,50 @@ def login(data: LoginRequest):
             data.password,
             user["password_hash"]
         ):
-
             raise HTTPException(
                 status_code=401,
                 detail="Invalid email or password"
             )
 
         user_id = user["id"]
+        token_version = user["token_version"]
 
     finally:
-
         connection.close()
 
-    token = create_access_token(
-        user_id
-    )
+    if is_demo_mode():
+        try:
+            workspace_id, workspace = create_workspace()
+        except RuntimeError as error:
+            raise HTTPException(
+                status_code=503,
+                detail=str(error)
+            ) from error
 
-    update_presence(
-        user_id
-    )
+        context_token = set_workspace(workspace)
+
+        try:
+            token = create_access_token(
+                user_id,
+                token_version,
+                workspace_id=workspace_id
+            )
+            update_presence(user_id)
+        finally:
+            reset_workspace(context_token)
+
+        return {
+            "access_token": token,
+            "token_type": "bearer"
+        }
+
+    token = create_access_token(user_id, token_version)
+    update_presence(user_id)
 
     return {
         "access_token": token,
         "token_type": "bearer"
     }
-
 
 @app.get("/auth/me")
 def get_my_profile(
@@ -460,3 +526,17 @@ app.mount(
     ),
     name="frontend"
 )
+
+app.include_router(create_profile_router(require_permission))
+
+app.include_router(create_password_router(require_permission))
+
+app.include_router(create_profile_photo_router(require_permission))
+
+
+
+app.include_router(create_admin_router(require_permission))
+
+
+
+app.add_middleware(DemoWorkspaceMiddleware)

@@ -1,3 +1,4 @@
+from backend.ai_rate_limit import check_ai_rate_limit
 from fastapi import (
     APIRouter,
     Depends,
@@ -31,6 +32,7 @@ def create_assistant_router(require_permission):
         response: Response,
         current_user: dict = Depends(use_assistant)
     ):
+        check_ai_rate_limit(current_user["id"])
 
         response.headers["Cache-Control"] = (
             "private, no-store"

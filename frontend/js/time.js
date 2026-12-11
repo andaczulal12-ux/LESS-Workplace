@@ -1,4 +1,4 @@
-﻿import {
+import {
     getWorkStatus,
     clockIn,
     clockOut,
@@ -142,7 +142,7 @@ export function renderTime(content, currentUser) {
 
             <div class="time-clock-actions">
 
-                <button
+                <button id="guide-clock-in"
                     type="button"
                     class="time-primary-button"
                     data-action="clock-in"
@@ -151,7 +151,7 @@ export function renderTime(content, currentUser) {
                     Clock In
                 </button>
 
-                <button
+                <button id="guide-start-break"
                     type="button"
                     class="time-secondary-button"
                     data-action="start-break"
@@ -160,7 +160,7 @@ export function renderTime(content, currentUser) {
                     Start Break
                 </button>
 
-                <button
+                <button id="guide-end-break"
                     type="button"
                     class="time-secondary-button"
                     data-action="end-break"
@@ -169,7 +169,7 @@ export function renderTime(content, currentUser) {
                     End Break
                 </button>
 
-                <button
+                <button id="guide-clock-out"
                     type="button"
                     class="time-primary-button"
                     data-action="clock-out"

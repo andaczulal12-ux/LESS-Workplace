@@ -1,3 +1,4 @@
+import { renderAvatar } from "./avatar.js";
 
 import {
     getIcon,
@@ -6,16 +7,6 @@ import {
 
 
 let searchShortcut = null;
-
-
-function getInitials(name) {
-    return (name || "User")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(part => part.charAt(0).toUpperCase())
-        .join("");
-}
 
 
 export function renderHeader(
@@ -29,7 +20,7 @@ export function renderHeader(
     header.innerHTML = `
         <div class="header-left"></div>
 
-        <form class="header-search">
+        <form class="header-search" id="header-search">
 
             ${getIcon("search")}
 
@@ -59,7 +50,7 @@ export function renderHeader(
 
             <button
                 type="button"
-                class="header-profile-button"
+                class="header-profile-button" id="header-profile"
                 aria-label="Open profile"
             >
 
@@ -86,16 +77,14 @@ export function renderHeader(
         ".header-avatar"
     );
 
-    avatar.textContent = getInitials(
-        user.full_name
-    );
+    renderAvatar(avatar, user);
 
     const profileButton = header.querySelector(
         ".header-profile-button"
     );
 
     profileButton.title =
-        `${user.full_name} — ${user.position}`;
+        `${user.full_name} â€” ${user.position}`;
 
     profileButton.addEventListener(
         "click",

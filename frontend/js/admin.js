@@ -1,582 +1,221 @@
-﻿import {
+import {
     getAdminUsers,
     filterAdminUsers,
-    getAdminStatistics
+    getAdminStatistics,
+    canEditEmployee
 } from "./admin-service.js";
 
-import { getIcon } from "./navigation.js";
-import { logout } from "./auth.js";
+import { openEmployeeForm } from "./admin-form.js";
+import { renderAvatar } from "./avatar.js";
 
 
-export function renderAdmin(content, currentUser) {
+export async function renderAdmin(container) {
 
-    const page = document.createElement("section");
+    container.innerHTML = `
+        <section class="admin-page">
 
-    page.className = "admin-page";
-
-    page.innerHTML = `
-        <div class="admin-page-heading">
-
-            <div class="welcome-eyebrow">
-                SYSTEM ADMINISTRATION
-            </div>
-
-            <h1>Administration</h1>
-
-            <p>
-                Manage users, roles and workplace access.
-            </p>
-
-        </div>
-
-        <div class="admin-overview-grid">
-
-            <div class="glass-card admin-overview-card">
-
-                <div class="admin-overview-icon">
-                    ${getIcon("people")}
-                </div>
-
-                <span>Total users</span>
-
-                <strong data-stat="users">--</strong>
-
-            </div>
-
-            <div class="glass-card admin-overview-card">
-
-                <div class="admin-overview-icon">
-                    ${getIcon("admin")}
-                </div>
-
-                <span>Assigned roles</span>
-
-                <strong data-stat="roles">--</strong>
-
-            </div>
-
-            <div class="glass-card admin-overview-card">
-
-                <div class="admin-overview-icon">
-                    ${getIcon("organization")}
-                </div>
-
-                <span>Active departments</span>
-
-                <strong data-stat="departments">--</strong>
-
-            </div>
-
-        </div>
-
-        <div class="glass-card admin-main-card">
-
-            <div class="admin-card-heading">
+            <div class="admin-page-heading">
 
                 <div>
+                    <div class="welcome-eyebrow">
+                        WORKPLACE ADMINISTRATION
+                    </div>
 
-                    <h2>User Management</h2>
+                    <h1>User management</h1>
 
-                    <p>
-                        View registered workplace accounts.
-                    </p>
-
+                    <p>Manage employees, roles and departments.</p>
                 </div>
 
-                <button
-                    type="button"
-                    class="admin-refresh-button"
-                >
-                    Refresh
+                <button class="admin-primary-button" id="admin-add-user">
+                    + Add employee
                 </button>
 
             </div>
 
-            <div class="admin-filters">
+            <div class="admin-statistics"></div>
 
-                <div class="admin-search">
+            <article class="glass-card admin-users-card">
 
-                    ${getIcon("search")}
+                <div class="admin-toolbar">
+
+                    <h2>Employees</h2>
 
                     <input
+                        id="admin-search"
                         type="search"
-                        placeholder="Search users..."
-                        aria-label="Search users"
+                        placeholder="Search employees..."
+                        aria-label="Search employees"
                     >
 
                 </div>
 
-                <select
-                    class="admin-role-filter"
-                    aria-label="Filter by role"
-                >
-                    <option value="">All roles</option>
-                </select>
+                <p class="admin-status" role="status"></p>
 
-                <select
-                    class="admin-department-filter"
-                    aria-label="Filter by department"
-                >
-                    <option value="">All departments</option>
-                </select>
+                <div class="admin-table-wrapper">
 
-            </div>
+                    <table class="admin-user-table">
 
-            <div class="admin-result-count"></div>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Position</th>
+                                <th>Department</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
 
-            <div
-                class="admin-error"
-                role="alert"
-                hidden
-            ></div>
+                        <tbody></tbody>
 
-            <div class="admin-table-wrapper">
+                    </table>
 
-                <table class="admin-users-table">
+                </div>
 
-                    <thead>
+            </article>
 
-                        <tr>
-                            <th>Employee</th>
-                            <th>Department</th>
-                            <th>Position</th>
-                            <th>Role</th>
-                            <th>Details</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody></tbody>
-
-                </table>
-
-            </div>
-
-            <div
-                class="admin-empty-state"
-                hidden
-            >
-                ${getIcon("people")}
-                <h3>No matching users</h3>
-                <p>Try a different search or filter.</p>
-            </div>
-
-        </div>
-
-        <div class="glass-card admin-security-card">
-
-            ${getIcon("admin")}
-
-            <div>
-
-                <h3>Role-based access control</h3>
-
-                <p>
-                    Administrative access is restricted
-                    to authorized accounts. Personal
-                    documents and earnings remain private.
-                </p>
-
-            </div>
-
-        </div>
-
-        <dialog class="admin-user-dialog">
-
-            <div class="admin-dialog-content">
-
-                <button
-                    type="button"
-                    class="admin-dialog-close"
-                    aria-label="Close user details"
-                >
-                    &times;
-                </button>
-
-                <div class="admin-dialog-avatar"></div>
-
-                <h2></h2>
-
-                <p class="admin-dialog-position"></p>
-
-                <div class="admin-dialog-fields"></div>
-
-            </div>
-
-        </dialog>
+        </section>
     `;
 
-
-    const tableBody = page.querySelector("tbody");
-
-    const searchInput = page.querySelector(
-        ".admin-search input"
-    );
-
-    const roleFilter = page.querySelector(
-        ".admin-role-filter"
-    );
-
-    const departmentFilter = page.querySelector(
-        ".admin-department-filter"
-    );
-
-    const resultCount = page.querySelector(
-        ".admin-result-count"
-    );
-
-    const errorBox = page.querySelector(
-        ".admin-error"
-    );
-
-    const emptyState = page.querySelector(
-        ".admin-empty-state"
-    );
-
-    const refreshButton = page.querySelector(
-        ".admin-refresh-button"
-    );
-
-    const dialog = page.querySelector(
-        ".admin-user-dialog"
-    );
-
+    const page = container.querySelector(".admin-page");
+    const table = page.querySelector("tbody");
+    const search = page.querySelector("#admin-search");
+    const status = page.querySelector(".admin-status");
+    const addButton = page.querySelector("#admin-add-user");
 
     let users = [];
-
-    let loading = false;
-
-
-    function getInitials(name) {
-
-        return String(name || "")
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map(part => part[0].toUpperCase())
-            .join("");
-    }
-
-
-    function showError(message) {
-
-        errorBox.textContent = message;
-
-        errorBox.hidden = !message;
-    }
-
-
-    function handleError(error) {
-
-        if (!page.isConnected) return;
-
-        if (error.status === 401) {
-
-            logout();
-
-            return;
-        }
-
-        showError(
-            error.message || "Unable to load users."
-        );
-    }
-
-
-    /* Statistics */
 
     function renderStatistics() {
 
         const stats = getAdminStatistics(users);
 
-        page.querySelector(
-            '[data-stat="users"]'
-        ).textContent = stats.totalUsers;
+        const wrapper = page.querySelector(".admin-statistics");
 
-        page.querySelector(
-            '[data-stat="roles"]'
-        ).textContent = stats.totalRoles;
+        wrapper.replaceChildren();
 
-        page.querySelector(
-            '[data-stat="departments"]'
-        ).textContent = stats.totalDepartments;
-    }
-
-
-    /* Filters */
-
-    function populateFilter(select, values, label) {
-
-        const previousValue = select.value;
-
-        select.replaceChildren(
-            new Option(label, "")
-        );
-
-        [...new Set(values)]
-            .filter(Boolean)
-            .sort()
-            .forEach(value => {
-
-                select.append(
-                    new Option(value, value)
-                );
-            });
-
-        if (
-            Array.from(select.options).some(
-                option => option.value === previousValue
-            )
-        ) {
-
-            select.value = previousValue;
-        }
-    }
-
-
-    function renderFilters() {
-
-        populateFilter(
-
-            roleFilter,
-
-            users.map(user => user.role),
-
-            "All roles"
-
-        );
-
-        populateFilter(
-
-            departmentFilter,
-
-            users.map(user => user.department),
-
-            "All departments"
-
-        );
-    }
-
-
-    /* User Details */
-
-    function showUserDetails(user) {
-
-        dialog.querySelector(
-            ".admin-dialog-avatar"
-        ).textContent =
-            getInitials(user.full_name);
-
-        dialog.querySelector("h2").textContent =
-            user.full_name;
-
-        dialog.querySelector(
-            ".admin-dialog-position"
-        ).textContent =
-            user.position || "--";
-
-        const fields = dialog.querySelector(
-            ".admin-dialog-fields"
-        );
-
-        fields.replaceChildren();
-
-        const details = [
-
-            ["Employee ID", user.id],
-
-            ["Full name", user.full_name],
-
-            ["Email address", user.email],
-
-            ["Department", user.department],
-
-            ["Position", user.position],
-
-            ["Account role", user.role]
-
+        const items = [
+            ["Total users", stats.total],
+            ["Employees", stats.employees],
+            ["Managers", stats.managers],
+            ["Departments", stats.departments]
         ];
 
-        details.forEach(([label, value]) => {
+        for (const [label, value] of items) {
 
-            const field = document.createElement("div");
+            const card = document.createElement("article");
 
-            field.className = "admin-dialog-field";
+            card.className = "glass-card admin-stat-card";
 
-            const fieldLabel =
-                document.createElement("span");
+            const title = document.createElement("span");
+            const number = document.createElement("strong");
 
-            fieldLabel.textContent = label;
+            title.textContent = label;
+            number.textContent = value;
 
-            const fieldValue =
-                document.createElement("strong");
+            card.append(title, number);
 
-            fieldValue.textContent = value ?? "--";
-
-            field.append(fieldLabel, fieldValue);
-
-            fields.append(field);
-        });
-
-        if (!dialog.open) {
-
-            dialog.showModal();
+            wrapper.append(card);
         }
-    }
-
-
-    dialog.querySelector(
-        ".admin-dialog-close"
-    ).addEventListener("click", () => {
-
-        dialog.close();
-    });
-
-
-    /* User Table */
-
-    function createUserRow(user) {
-
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td>
-
-                <div class="admin-user-identity">
-
-                    <div class="admin-user-avatar"></div>
-
-                    <div class="admin-user-information">
-
-                        <strong></strong>
-
-                        <span></span>
-
-                    </div>
-
-                </div>
-
-            </td>
-
-            <td class="admin-user-department"></td>
-
-            <td class="admin-user-position"></td>
-
-            <td>
-                <span class="admin-role-badge"></span>
-            </td>
-
-            <td>
-
-                <button
-                    type="button"
-                    class="admin-details-button"
-                >
-                    View details
-                </button>
-
-            </td>
-        `;
-
-
-        row.querySelector(
-            ".admin-user-avatar"
-        ).textContent =
-            getInitials(user.full_name);
-
-        row.querySelector(
-            ".admin-user-information strong"
-        ).textContent =
-            user.full_name;
-
-        row.querySelector(
-            ".admin-user-information span"
-        ).textContent =
-            user.email;
-
-        row.querySelector(
-            ".admin-user-department"
-        ).textContent =
-            user.department || "--";
-
-        row.querySelector(
-            ".admin-user-position"
-        ).textContent =
-            user.position || "--";
-
-        const roleBadge = row.querySelector(
-            ".admin-role-badge"
-        );
-
-        roleBadge.textContent = user.role || "--";
-
-        roleBadge.dataset.role =
-            user.role || "Unknown";
-
-        const detailsButton = row.querySelector(
-            ".admin-details-button"
-        );
-
-        detailsButton.setAttribute(
-            "aria-label",
-            `View details for ${user.full_name}`
-        );
-
-        detailsButton.addEventListener(
-            "click",
-            () => showUserDetails(user)
-        );
-
-        return row;
     }
 
 
     function renderUsers() {
 
-        const filteredUsers = filterAdminUsers(
+        const filtered = filterAdminUsers(
             users,
-            {
-
-                search: searchInput.value,
-
-                role: roleFilter.value,
-
-                department: departmentFilter.value
-
-            }
+            search.value
         );
 
-        tableBody.replaceChildren();
+        table.replaceChildren();
 
-        filteredUsers.forEach(user => {
+        status.textContent =
+            `${filtered.length} employees found`;
 
-            tableBody.append(
-                createUserRow(user)
-            );
-        });
+        for (const employee of filtered) {
 
-        resultCount.textContent =
-            `${filteredUsers.length} of ${users.length} users`;
+            const row = document.createElement("tr");
 
-        emptyState.hidden =
-            filteredUsers.length !== 0;
+            const person = document.createElement("td");
+
+            const identity = document.createElement("div");
+            identity.className = "admin-user-identity";
+
+            const avatar = document.createElement("div");
+            avatar.className = "admin-user-avatar";
+
+            const information = document.createElement("div");
+
+            const name = document.createElement("strong");
+            name.textContent = employee.full_name;
+
+            const email = document.createElement("small");
+            email.textContent = employee.email;
+
+            information.append(name, email);
+
+            identity.append(avatar, information);
+
+            person.append(identity);
+
+            row.append(person);
+
+            for (const value of [
+                employee.position,
+                employee.department,
+                employee.role
+            ]) {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.append(cell);
+            }
+
+            const actions = document.createElement("td");
+
+            if (canEditEmployee(employee)) {
+
+                const edit = document.createElement("button");
+
+                edit.type = "button";
+                edit.className = "admin-edit-button";
+                edit.textContent = "Edit";
+
+                edit.setAttribute(
+                    "aria-label",
+                    `Edit ${employee.full_name}`
+                );
+
+                edit.addEventListener("click", () => {
+                    openEmployeeForm(employee, loadUsers);
+                });
+
+                actions.append(edit);
+
+            } else {
+
+                const protectedLabel = document.createElement("span");
+
+                protectedLabel.className = "admin-protected-label";
+                protectedLabel.textContent = "Protected";
+
+                actions.append(protectedLabel);
+            }
+
+            row.append(actions);
+
+            table.append(row);
+
+            renderAvatar(avatar, employee);
+        }
     }
 
 
-    /* Load Users */
-
     async function loadUsers() {
 
-        if (loading) return;
+        status.textContent = "Loading employees...";
 
-        loading = true;
-
-        refreshButton.disabled = true;
-
-        showError("");
-
-        resultCount.textContent = "Loading users...";
+        addButton.disabled = true;
 
         try {
 
@@ -584,56 +223,29 @@ export function renderAdmin(content, currentUser) {
 
             if (!page.isConnected) return;
 
-            users = response;
+            users = Array.isArray(response)
+                ? response
+                : response.users || [];
 
             renderStatistics();
 
-            renderFilters();
-
             renderUsers();
+
+            addButton.disabled = false;
 
         } catch (error) {
 
-            resultCount.textContent =
-                "Unable to load users.";
-
-            handleError(error);
-
-        } finally {
-
-            loading = false;
-
-            refreshButton.disabled = false;
+            status.textContent =
+                error.message || "Unable to load employees.";
         }
     }
 
 
-    /* Events */
+    search.addEventListener("input", renderUsers);
 
-    searchInput.addEventListener(
-        "input",
-        renderUsers
-    );
+    addButton.addEventListener("click", () => {
+        openEmployeeForm(null, loadUsers);
+    });
 
-    roleFilter.addEventListener(
-        "change",
-        renderUsers
-    );
-
-    departmentFilter.addEventListener(
-        "change",
-        renderUsers
-    );
-
-    refreshButton.addEventListener(
-        "click",
-        loadUsers
-    );
-
-
-    /* Initialize */
-
-    content.replaceChildren(page);
-
-    loadUsers();
+    await loadUsers();
 }

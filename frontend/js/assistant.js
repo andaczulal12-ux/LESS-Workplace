@@ -1,4 +1,6 @@
-﻿import { flyLessieTo } from "./lessie.js";
+import { askWithTimeout, getAssistantErrorMessage } from "./assistant-utils.js";
+import { isGuideTarget, guideToTarget } from "./navigation-engine.js";
+import { flyLessieTo } from "./lessie.js";
 import {
     askAssistant,
     getAssistantStatus,
@@ -197,10 +199,7 @@ export function renderAssistant(
             return;
         }
 
-        showError(
-            error.message ||
-            "Lessie could not complete your request."
-        );
+        showError(getAssistantErrorMessage(error));
     }
 
 
@@ -393,6 +392,47 @@ export function renderAssistant(
 
     function renderNavigationResult(container, result) {
 
+        if (isGuideTarget(result?.target_id)) {
+
+            const card = createResultCard(
+                result.page_name || "Workplace guidance",
+                "Let Lessie show you the requested feature."
+            );
+
+            const button = createActionButton(
+                "Show me again",
+                async () => {
+
+                    button.disabled = true;
+
+                    try {
+
+                        const guidance = await guideToTarget(
+                            result.target_id
+                        );
+
+                        if (!guidance.success) {
+                            showError(guidance.message);
+                        }
+
+                    } catch (error) {
+
+                        showError(getAssistantErrorMessage(error));
+
+                    } finally {
+
+                        button.disabled = false;
+                    }
+                }
+            );
+
+            card.append(button);
+            container.append(card);
+
+            return;
+        }
+
+
         const candidates = [
 
             result?.target,
@@ -550,14 +590,14 @@ export function renderAssistant(
 
         try {
 
-            const response = await askAssistant(text);
+            const response = await askWithTimeout(text);
 
             if (!page.isConnected) return;
 
             loadingMessage.parentElement.remove();
 
             renderAssistantResponse(response);
-            void guideWithLessie(response);
+            void guideWithLessie(response, showError);
 
         } catch (error) {
 
@@ -725,7 +765,25 @@ export function renderAssistant(
     checkAvailability();
 }
 
-async function guideWithLessie(response) {
+
+async function guideWithLessie(response, reportError) {
+
+    const guideId = response.result?.target_id;
+
+    if (
+        response.intent === "navigate" &&
+        isGuideTarget(guideId)
+    ) {
+        try {
+            const guidance = await guideToTarget(guideId);
+            if (!guidance.success) reportError?.(guidance.message);
+        } catch (error) {
+            reportError?.(getAssistantErrorMessage(error));
+        }
+
+        return;
+    }
+
 
     const targets = {
         find_document: "nav-documents",
