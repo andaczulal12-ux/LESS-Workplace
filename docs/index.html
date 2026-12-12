@@ -1,0 +1,674 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LESS — Less Effort, Smarter Systems</title>
+
+<style>
+:root {
+    --blue: #DCE7F5;
+    --burgundy: #800D36;
+    --navy: #101522;
+    --muted: #59677C;
+    --white: #FFFFFF;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--navy);
+    background: linear-gradient(135deg, #EDF3FA, #DCE7F5, #F8FAFD);
+    line-height: 1.7;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+nav {
+    max-width: 1200px;
+    margin: auto;
+    padding: 28px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-style: italic;
+    color: var(--burgundy);
+    font-weight: bold;
+}
+
+.nav-links {
+    display: flex;
+    gap: 28px;
+    font-size: 13px;
+    align-items: center;
+}
+
+.nav-links a:hover {
+    color: var(--burgundy);
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 580px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 100px 24px;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 900px;
+    height: 340px;
+    border-radius: 50%;
+    background: linear-gradient(120deg, #800D36, #B94D76);
+    transform: rotate(-24deg);
+    right: -650px;
+    top: -90px;
+    opacity: .9;
+    z-index: -1;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 1000px;
+    height: 300px;
+    border-radius: 50%;
+    background: linear-gradient(120deg, #FFFFFF, #B5CDE8);
+    left: -500px;
+    bottom: -180px;
+    transform: rotate(-20deg);
+    z-index: -1;
+}
+
+.eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--burgundy);
+}
+
+h1, h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+h1 {
+    font-size: clamp(52px, 8vw, 100px);
+    letter-spacing: -4px;
+    margin: 28px 0;
+}
+
+h1 em, h2 em {
+    color: var(--burgundy);
+    font-weight: 400;
+}
+
+.hero p {
+    max-width: 570px;
+    font-size: 18px;
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 25px;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform .2s, background .2s;
+}
+
+.button:hover {
+    transform: translateY(-3px);
+}
+
+.primary {
+    background: var(--burgundy);
+    color: white;
+}
+
+.secondary {
+    border: 1px solid #800D3650;
+    background: #FFFFFF70;
+    color: var(--burgundy);
+}
+
+section {
+    max-width: 1100px;
+    margin: auto;
+    padding: 80px 5%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+h2 {
+    font-size: clamp(32px, 5vw, 52px);
+    margin: 15px 0;
+}
+
+.section-heading p {
+    color: var(--muted);
+    max-width: 650px;
+    margin: 15px auto;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.feature {
+    background: #FFFFFF75;
+    border: 1px solid #FFFFFF;
+    border-radius: 24px;
+    padding: 30px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 30px #233E6510;
+    transition: transform .25s, background .25s;
+}
+
+.feature:hover {
+    transform: translateY(-5px);
+    background: #FFFFFFBB;
+}
+
+.number {
+    color: var(--burgundy);
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-style: italic;
+}
+
+.feature h3 {
+    font-size: 17px;
+    margin: 20px 0 8px;
+}
+
+.feature p {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+}
+
+.lessie {
+    background: linear-gradient(125deg, #510922, #800D36);
+    border-radius: 36px;
+    color: white;
+    padding: 65px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 50px;
+}
+
+.lessie .eyebrow {
+    color: #E5C5D3;
+}
+
+.lessie p {
+    color: #F0DCE5;
+}
+
+.lessie h2 {
+    font-size: 54px;
+}
+
+.prompts {
+    display: grid;
+    gap: 12px;
+}
+
+.prompt {
+    padding: 18px 22px;
+    border-radius: 16px;
+    border: 1px solid #FFFFFF35;
+    background: #FFFFFF12;
+    font-size: 14px;
+}
+
+.technology {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tech {
+    background: #FFFFFF80;
+    border: 1px solid white;
+    border-radius: 12px;
+    padding: 16px 25px;
+    color: var(--burgundy);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.architecture {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.arch-node {
+    background: #FFFFFF80;
+    border: 1px solid white;
+    border-radius: 18px;
+    padding: 22px 28px;
+    text-align: center;
+}
+
+.arch-node small {
+    display: block;
+    color: var(--muted);
+}
+
+.arrow {
+    color: var(--burgundy);
+    font-size: 24px;
+}
+
+.demo-panel {
+    background: #FFFFFF70;
+    border: 1px solid white;
+    border-radius: 30px;
+    padding: 45px;
+    text-align: center;
+}
+
+.credentials {
+    display: inline-block;
+    text-align: left;
+    background: #DCE7F580;
+    padding: 20px 30px;
+    border-radius: 16px;
+    font-size: 14px;
+    margin: 20px 0;
+}
+
+.note {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid #800D3615;
+}
+
+footer h3 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 26px;
+}
+
+footer p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+footer a {
+    color: var(--burgundy);
+}
+
+@media (max-width: 800px) {
+    .features {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .lessie {
+        grid-template-columns: 1fr;
+        padding: 35px;
+        gap: 25px;
+    }
+
+    .nav-links {
+        gap: 14px;
+    }
+
+    section {
+        padding: 50px 5%;
+    }
+}
+
+@media (max-width: 500px) {
+    .features {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-links a:not(:last-child) {
+        display: none;
+    }
+
+    .hero {
+        min-height: 500px;
+    }
+
+    h1 {
+        letter-spacing: -2px;
+    }
+
+    .demo-panel {
+        padding: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    * {
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <a class="logo" href="#">LESS.</a>
+
+    <div class="nav-links">
+        <a href="#platform">Platform</a>
+        <a href="#lessie">Lessie AI</a>
+        <a href="#engineering">Engineering</a>
+        <a href="https://github.com/andaczulal12-ux/LESS-Workplace">GitHub ↗</a>
+    </div>
+</nav>
+
+<header class="hero">
+
+    <span class="eyebrow">
+        Less Effort, Smarter Systems
+    </span>
+
+    <h1>
+        Less work.<br>
+        <em>More impact.</em>
+    </h1>
+
+    <p>
+        An AI-powered digital workplace bringing people,
+        communication and everyday operations together.
+    </p>
+
+    <div class="actions">
+        <a class="button primary"
+           href="https://less-workplace.onrender.com/app/">
+            Explore live demo ↗
+        </a>
+
+        <a class="button secondary"
+           href="https://github.com/andaczulal12-ux/LESS-Workplace">
+            View source code
+        </a>
+    </div>
+
+</header>
+
+<section id="platform">
+
+    <div class="section-heading">
+        <span class="eyebrow">The platform</span>
+
+        <h2>
+            Everything you need.<br>
+            <em>Beautifully connected.</em>
+        </h2>
+
+        <p>
+            One integrated workspace designed to simplify
+            everyday operations for modern teams.
+        </p>
+    </div>
+
+    <div class="features">
+
+        <article class="feature">
+            <span class="number">01</span>
+            <h3>People & Organization</h3>
+            <p>Discover employees, explore profiles and navigate interactive organizational structures.</p>
+        </article>
+
+        <article class="feature">
+            <span class="number">02</span>
+            <h3>Communication</h3>
+            <p>Connect with colleagues through private messaging and file sharing.</p>
+        </article>
+
+        <article class="feature">
+            <span class="number">03</span>
+            <h3>Smart Inbox</h3>
+            <p>Manage customer emails through department-based access and priority controls.</p>
+        </article>
+
+        <article class="feature">
+            <span class="number">04</span>
+            <h3>Time & Earnings</h3>
+            <p>Track working hours, manage breaks and review estimated gross earnings.</p>
+        </article>
+
+        <article class="feature">
+            <span class="number">05</span>
+            <h3>Document Center</h3>
+            <p>Access personal and company documents through permission-based controls.</p>
+        </article>
+
+        <article class="feature">
+            <span class="number">06</span>
+            <h3>Personal Workspace</h3>
+            <p>Experience a personalized dashboard, responsive layouts and light and dark themes.</p>
+        </article>
+
+    </div>
+</section>
+
+<section id="lessie">
+
+    <div class="lessie">
+
+        <div>
+            <span class="eyebrow">
+                Intelligent assistance
+            </span>
+
+            <h2>Meet Lessie.</h2>
+
+            <p>
+                More than a chatbot. An intelligent guide
+                through your digital workplace.
+            </p>
+
+            <p>
+                Find information, retrieve documents and
+                discover interface elements through
+                animated AI navigation.
+            </p>
+        </div>
+
+        <div class="prompts">
+            <div class="prompt">
+                Where is the clock-in button?
+            </div>
+
+            <div class="prompt">
+                Find my employment contract.
+            </div>
+
+            <div class="prompt">
+                How much did I earn this month?
+            </div>
+
+            <div class="prompt">
+                Where can I change my password?
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section id="engineering">
+
+    <div class="section-heading">
+        <span class="eyebrow">Behind the experience</span>
+        <h2>Built with <em>purpose.</em></h2>
+
+        <p>
+            A full-stack architecture combining modern web
+            technologies, REST APIs and artificial intelligence.
+        </p>
+    </div>
+
+    <div class="technology">
+        <div class="tech">Python</div>
+        <div class="tech">FastAPI</div>
+        <div class="tech">JavaScript</div>
+        <div class="tech">SQLite</div>
+        <div class="tech">Gemini AI</div>
+        <div class="tech">Pytest</div>
+        <div class="tech">Playwright</div>
+    </div>
+
+    <div class="architecture">
+
+        <div class="arch-node">
+            Web Interface
+            <small>HTML · CSS · JS</small>
+        </div>
+
+        <span class="arrow">↔</span>
+
+        <div class="arch-node">
+            FastAPI
+            <small>REST API · RBAC</small>
+        </div>
+
+        <span class="arrow">↔</span>
+
+        <div class="arch-node">
+            Data & AI
+            <small>SQLite · Gemini</small>
+        </div>
+
+    </div>
+
+    <div class="section-heading" style="margin-top:60px">
+        <span class="eyebrow">Security & quality</span>
+        <p>
+            JWT authentication · Argon2 password hashing ·
+            Role-based access control · Isolated demo environments ·
+            Automated testing
+        </p>
+    </div>
+
+</section>
+
+<section id="demo">
+
+    <div class="demo-panel">
+
+        <span class="eyebrow">Experience LESS</span>
+
+        <h2>Discover it <em>yourself.</em></h2>
+
+        <p>Explore the interactive workplace demonstration.</p>
+
+        <div class="credentials">
+            <strong>Demo account — IT Manager</strong><br>
+            Email: zeynep@less.example<br>
+            Password: LessDemo2026!
+        </div>
+
+        <div class="actions">
+            <a class="button primary"
+               href="https://less-workplace.onrender.com/app/">
+                Launch LESS ↗
+            </a>
+        </div>
+
+        <p class="note">
+            Hosted on Render's free tier. Initial startup may
+            take a minute or longer.
+        </p>
+
+        <p class="note">
+            All demo records are fictional. Demo environments
+            are temporary. AI email summarization is currently
+            unreliable in the hosted environment.
+            This project is a portfolio demonstration,
+            not a production-ready workplace service.
+        </p>
+
+    </div>
+
+</section>
+
+<footer>
+
+    <span class="eyebrow">Designed & developed by</span>
+
+    <h3>Zülal Andaç</h3>
+
+    <p>Computer Science Student · FH Dortmund, Germany</p>
+
+    <p>
+        Full-Stack Development · AI Integration · UI/UX
+    </p>
+
+    <a href="https://github.com/andaczulal12-ux">
+        GitHub Profile ↗
+    </a>
+
+    <div class="logo" style="margin-top:35px">LESS.</div>
+
+    <p>Less work. More impact.</p>
+
+</footer>
+
+</body>
+</html>
