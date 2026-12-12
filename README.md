@@ -180,3 +180,18 @@ Full-Stack Development · AI Integration · UI/UX
 *Less work. More impact.*
 
 </div>
+
+---
+
+## Project Demo
+
+Explore the LESS digital workplace through a video walkthrough.
+
+<div align="center">
+
+[![LESS Project Demo](https://img.youtube.com/vi/oQUouzvREYo/hqdefault.jpg)](https://youtu.be/oQUouzvREYo)
+
+[![WATCH DEMO](https://img.shields.io/badge/WATCH_DEMO-800D36?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/oQUouzvREYo)
+
+</div>
+
