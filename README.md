@@ -1,159 +1,182 @@
-﻿# LESS — Less Effort, Smarter Systems
+<div align="center">
 
-### Less work. More impact.
+# L E S S .
 
-An AI-powered digital workplace platform designed
-for small and medium-sized businesses.
+### Less Effort, Smarter Systems
 
-LESS brings employee management, internal communication,
-document management, time tracking and intelligent
-workplace assistance into one unified application.
+*Less work. More impact.*
 
-## Project Overview
+An AI-powered digital workplace for modern teams.
 
-LESS is an independent full-stack software project
-focused on modern workplace digitalization.
+[![Live Demo](https://img.shields.io/badge/Explore_Live_Demo-800D36?style=for-the-badge)](https://less-workplace.onrender.com/app/)
+[![Source Code](https://img.shields.io/badge/Source_Code-DCE7F5?style=for-the-badge&logo=github&logoColor=101522)](https://github.com/andaczulal12-ux/LESS-Workplace)
 
-The platform combines a Python backend, a relational
-database, a responsive web interface and AI-powered
-assistance.
+![Python](https://img.shields.io/badge/Python-DCE7F5?style=flat-square&logo=python&logoColor=800D36)
+![FastAPI](https://img.shields.io/badge/FastAPI-DCE7F5?style=flat-square&logo=fastapi&logoColor=800D36)
+![JavaScript](https://img.shields.io/badge/JavaScript-DCE7F5?style=flat-square&logo=javascript&logoColor=800D36)
+![SQLite](https://img.shields.io/badge/SQLite-DCE7F5?style=flat-square&logo=sqlite&logoColor=800D36)
+![Gemini](https://img.shields.io/badge/Gemini_AI-DCE7F5?style=flat-square&logo=googlegemini&logoColor=800D36)
 
-## Core Features
-
-| Module | Functionality |
-|---|---|
-| Authentication | JWT authentication and role-based access |
-| People | Employee directory and profile search |
-| Organization | Interactive organizational hierarchy |
-| Communication | Private messaging and file sharing |
-| Smart Inbox | AI summaries, priority and department classification |
-| Time Tracking | Clock-in, clock-out, breaks and work history |
-| Earnings | Estimated gross earnings and monthly overview |
-| Documents | Personal and company document management |
-| Lessie AI | Natural-language workplace assistance and navigation |
-| HR Center | Employee document administration |
-| Administration | User and role management |
-| Personal Workspace | Personalized dashboard and theme settings |
-
-## Meet Lessie
-
-Lessie is an interactive AI workplace assistant.
-
-Instead of only providing text-based answers, Lessie
-is designed to guide users through the interface by
-navigating to relevant pages and highlighting
-specific interface elements.
-
-Example requests:
-
-- Where is the search button?
-- Find an employee in the IT department.
-- Show my monthly working hours.
-- Where can I change my password?
-- Find my employment contract.
-
-## Technology Stack
-
-### Frontend
-
-- HTML5
-- CSS3
-- JavaScript (ES Modules)
-- Responsive Design
-- SVG and Web Animations API
-
-### Backend
-
-- Python
-- FastAPI
-- REST API
-- Pydantic
-- SQLite
-
-### Artificial Intelligence
-
-- Google Gemini API
-- Structured AI responses
-- Intent classification
-- Permission-aware navigation
-
-### Security and Testing
-
-- JWT authentication
-- Argon2 password hashing
-- Role-based access control (RBAC)
-- Parameterized SQL queries
-- File and PDF validation
-- Session invalidation
-- Pytest
-- Playwright
-
-## System Architecture
-
-```mermaid
-flowchart TD
-    U[User] --> F[Web Interface]
-    F --> A[FastAPI REST API]
-    A --> R[Authentication and RBAC]
-    R --> S[Business Logic]
-    S --> D[(SQLite Database)]
-    S --> FS[File Storage]
-    S --> AI[Gemini API]
-    AI --> L[Lessie Navigation Engine]
-    L --> F
-```
-
-## User Roles
-
-- CEO
-- Manager
-- HR Manager
-- IT Administrator
-- Employee
-
-Access to workplace resources is controlled
-through role-based permissions.
-
-## Design Philosophy
-
-LESS uses a minimalist Liquid Glass-inspired interface
-with translucent surfaces, ice-blue backgrounds,
-burgundy accents and responsive layouts.
-
-The interface supports light and dark themes.
-
-## Development Goals
-
-This project demonstrates practical experience in:
-
-- Full-stack software development
-- REST API design
-- Relational database design
-- Authentication and authorization
-- AI integration
-- Automated software testing
-- UI and UX development
-- Git version control
-
-## Project Status
-
-Final integration testing and deployment preparation.
-
-LESS is a portfolio demonstration and is not intended
-for production use without further security,
-privacy and infrastructure reviews.
-
-All demonstration employee records are fictional.
-
-## Author
-
-**Zülal Andac**
-
-Computer Science Student
-FH Dortmund, Germany
-
-Independent Software Development Project
+</div>
 
 ---
 
-**LESS — Less work. More impact.**
+## A smarter way to work.
+
+LESS brings people, communication, documents,
+time tracking and artificial intelligence together
+in one integrated digital workplace.
+
+Designed for small and medium-sized businesses,
+LESS focuses on simplifying everyday operations
+through an intuitive and responsive interface.
+
+## Meet Lessie.
+
+**Intelligence that guides you.**
+
+Lessie is an interactive AI assistant that helps
+employees find information, retrieve documents
+and navigate the workplace.
+
+Rather than simply explaining where a feature is,
+Lessie can guide users directly to interface
+elements through animated navigation.
+
+> Where is the clock-in button?
+>
+> Find my employment contract.
+>
+> How much did I earn this month?
+
+---
+
+## The Platform
+
+| Module | Experience |
+|:---|:---|
+| **People & Organization** | Employee directory and interactive organizational hierarchy |
+| **Communication** | Private messaging and file sharing |
+| **Smart Inbox** | Department-based customer email management |
+| **Time & Earnings** | Working hours, breaks and estimated gross earnings |
+| **Documents** | Personal and company document management |
+| **Lessie AI** | Intelligent assistance and animated navigation |
+| **HR Center** | Employee document administration |
+| **Administration** | User and role management |
+| **Personal Workspace** | Personalized dashboard and profile |
+
+## Experience LESS
+
+[**Launch the interactive demo**](https://less-workplace.onrender.com/app/)
+
+| Demo role | Email |
+|:---|:---|
+| Manager | zeynep@less.example |
+| Employee | aiko@less.example |
+| HR Manager | priya@less.example |
+| CEO | alexander@less.example |
+| IT Administrator | minjun@less.example |
+
+**Demo password:** `LessDemo2026!`
+
+All demonstration accounts and records are fictional.
+
+The initial startup may take a minute or longer
+because the application uses Render's free tier.
+
+---
+
+## Engineering
+
+| Layer | Technology |
+|:---|:---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Python, FastAPI, Pydantic |
+| Database | SQLite |
+| AI Integration | Google Gemini API |
+| Authentication | JWT, Argon2 |
+| Animation | SVG, Web Animations API |
+| Testing | Pytest, Playwright |
+| Deployment | Render, GitHub |
+
+### System Architecture
+
+```mermaid
+flowchart LR
+    A[Web Interface] --> B[FastAPI]
+    B --> C[Authentication & RBAC]
+    C --> D[Business Logic]
+    D --> E[(SQLite)]
+    D --> F[File Storage]
+    D --> G[Gemini API]
+    G --> H[Lessie Navigation]
+    H --> A
+
+    classDef blue fill:#DCE7F5,stroke:#800D36,color:#101522
+    classDef burgundy fill:#800D36,stroke:#800D36,color:#FFFFFF
+
+    class A,C,D,E,F blue
+    class B,G,H burgundy
+```
+
+### Security & Quality
+
+- Role-based access control
+- Secure password hashing
+- JWT authentication
+- Parameterized SQL queries
+- Document and attachment validation
+- Isolated demo environments
+- Request size and AI rate limits
+- Automated backend and browser testing
+
+An earlier backend regression run recorded
+**809 passing tests and 2 skipped tests.**
+
+---
+
+## Designed with intention.
+
+Inspired by modern Liquid Glass interfaces,
+LESS combines simplicity with functionality.
+
+`Ice Blue` · `Burgundy` · `Light Mode` · `Dark Mode`
+
+Responsive layouts, translucent surfaces,
+a collapsible sidebar and animated AI navigation
+create a consistent workplace experience.
+
+## Project Status
+
+LESS is deployed as an interactive portfolio demo.
+
+AI email summarization is currently unreliable
+in the hosted environment. AI features depend
+on external API availability and usage limits.
+
+Demo environments are temporary and selected
+administrative actions are restricted.
+
+Further security and infrastructure reviews
+are required before production use.
+
+---
+
+<div align="center">
+
+### Developed by Zülal Andaç
+
+Computer Science Student  
+FH Dortmund · Germany
+
+Full-Stack Development · AI Integration · UI/UX
+
+[![GitHub](https://img.shields.io/badge/GitHub-800D36?style=for-the-badge&logo=github)](https://github.com/andaczulal12-ux)
+
+---
+
+### LESS.
+
+*Less work. More impact.*
+
+</div>
